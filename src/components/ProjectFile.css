@@ -130,7 +130,7 @@
   opacity: 0.6;
 }
 
-/* Loose sheets sticking out of the top and side of the closed file */
+/* Loose sheets sticking out of the file (positions in data/fileSheets.js) */
 .file-sheets {
   position: absolute;
   inset: 0;
@@ -141,22 +141,6 @@
   position: absolute;
   background: var(--paper);
   box-shadow: 0 1px 3px rgba(48, 22, 15, 0.18);
-}
-
-.file-sheet--a {
-  top: -2.4%;
-  bottom: 5%;
-  left: 4%;
-  right: 6%;
-  rotate: 0.9deg;
-}
-
-.file-sheet--b {
-  top: -1.1%;
-  bottom: 2.5%;
-  left: 3%;
-  right: -1.6%;
-  rotate: -0.5deg;
 }
 
 /* ---- pages: loose sheets, not bound at the spine ----

@@ -189,7 +189,6 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
   const bookRef = useRef(null)
   const rightRef = useRef(null)
   const coverRef = useRef(null)
-  const sheetsRef = useRef(null)
   const coverTextRef = useRef(null)
   const leafRefs = useRef([])
 
@@ -352,7 +351,6 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
     // Everything starts exactly over the folder in the stack
     animate(bookRef.current, stackPose(geo, size), { duration: 0 })
     animate(backdropRef.current, { opacity: 0 }, { duration: 0 })
-    animate(sheetsRef.current, { opacity: 0 }, { duration: 0 })
     animate(coverTextRef.current, { opacity: 0 }, { duration: 0 })
     setMask(geo, 0)
     // Stay invisible until the pose above has been applied, then take
@@ -393,7 +391,6 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
           { duration: t(0.95), ease: SETTLE_EASE }
         ),
         animate(backdropRef.current, { opacity: 1 }, { duration: t(0.6) }),
-        animate(sheetsRef.current, { opacity: 1 }, { duration: t(0.4), delay: t(0.45) }),
         animate(coverTextRef.current, { opacity: 1 }, { duration: t(0.4), delay: t(0.4) })
       ])
 
@@ -465,7 +462,6 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
         ease: SETTLE_EASE
       }),
       animate(backdropRef.current, { opacity: 0 }, { duration: t(0.6), delay: t(0.2) }),
-      animate(sheetsRef.current, { opacity: 0 }, { duration: t(0.3) }),
       animate(coverTextRef.current, { opacity: 0 }, { duration: t(0.3) })
     ])
 
@@ -577,10 +573,23 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
             {/* Back cover */}
             <div className="file-board" />
 
-            {/* Loose sheets peeking out of the closed file */}
-            <div ref={sheetsRef} className="file-sheets" aria-hidden="true">
-              <span className="file-sheet file-sheet--a" />
-              <span className="file-sheet file-sheet--b" />
+            {/* Loose sheets sticking out of the file (the same ones the
+                folder shows in the stack) */}
+            <div className="file-sheets" aria-hidden="true">
+              {project.sheets.map((sheet, i) => (
+                <span
+                  key={i}
+                  className="file-sheet"
+                  style={{
+                    top: `${sheet.top}%`,
+                    bottom: `${sheet.bottom}%`,
+                    left: `${sheet.left}%`,
+                    right: `${sheet.right}%`,
+                    rotate: `${sheet.rotate}deg`,
+                    backgroundColor: sheet.shade
+                  }}
+                />
+              ))}
             </div>
 
             {/* Note on the last sheet, for whoever reaches the end */}

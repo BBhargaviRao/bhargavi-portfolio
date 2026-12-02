@@ -22,6 +22,8 @@
     tabX   – tab position: 0 = far left, 100 = far right
     card   – { x, mobileX, width, rotate, clip } for the peeking card,
              or `card: false` for no card
+    sheets – the loose pages sticking out of the file (each file gets its
+             own natural-looking set automatically; see data/fileSheets.js)
 
   The stack resizes itself for any number of folders.
 */

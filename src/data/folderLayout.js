@@ -1,4 +1,5 @@
 import projects from './projects'
+import { makeSheets } from './fileSheets'
 
 /*
   Fills in everything a project doesn't set by hand.
@@ -85,6 +86,7 @@ export function getFolders() {
       number: index + 1,
       pages: project.pages?.length ? project.pages : PLACEHOLDER_PAGES,
       note: project.note ?? PLACEHOLDER_NOTE,
+      sheets: project.sheets ?? makeSheets(index),
       card,
       isFront
     }

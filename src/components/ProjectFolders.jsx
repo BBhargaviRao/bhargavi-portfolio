@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { motion, useTransform } from 'motion/react'
 
 import asset from '../asset'
+import { FILE_ASPECT } from '../data/fileSheets'
 import { getFolders } from '../data/folderLayout'
 import ProjectFile from './ProjectFile'
 import { frontNote } from '../data/projects'
@@ -90,6 +91,25 @@ function Folder({ project, index, total, progress, reduceMotion, pulled, onOpen 
 
         {/* Front of the folder: tab + body, one continuous sheet */}
         <div className="folder-front">
+          {/* The file's loose pages, sticking out of the top (the same
+              sheets the open file has, turned sideways) */}
+          <div className="folder-papers" aria-hidden="true">
+            {project.sheets.map((sheet, i) => (
+              <span
+                key={i}
+                className="folder-paper"
+                style={{
+                  '--from': sheet.top,
+                  '--to': sheet.bottom,
+                  '--out': sheet.right,
+                  '--in': sheet.left,
+                  '--aspect': FILE_ASPECT,
+                  rotate: `${sheet.rotate}deg`,
+                  backgroundColor: sheet.shade
+                }}
+              />
+            ))}
+          </div>
           <div className="folder-sheet" />
           {/* Invisible areas shaped like the folder, so hovering the
               see-through space beside a tab reaches the folder behind */}
