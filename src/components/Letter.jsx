@@ -1,5 +1,10 @@
 import { forwardRef } from 'react'
 
+// A word written over in burgundy, a little heavier
+function Accent({ children }) {
+  return <span className="letter-accent">{children}</span>
+}
+
 // The whole note, written once. It's painted on both halves of the paper and
 // each half shows only its own part, so the handwriting runs straight across
 // the crease when the letter is open.
@@ -7,13 +12,26 @@ function Writing() {
   return (
     <span className="letter-writing" aria-hidden="true">
       <span className="letter-heading">Oh, hi! I’m Bhargavi.</span>
+
       <span className="letter-body">
-        I have a thing for beautiful details, playful animations, and ideas
-        that start with “what if we tried this?” I design, I code, I experiment
-        with AI, and occasionally I spend an embarrassing amount of time making
-        one tiny interaction feel just right. My brain is somewhere between a
-        fashion moodboard, a film edit, and a Claude Code window. I like
-        building things people don’t just use, but actually enjoy using.
+        <span className="letter-thought">
+          But you can call me <Accent>B</Accent>.
+        </span>
+        <span className="letter-thought">
+          Part <Accent>designer</Accent>, part <Accent>developer</Accent>,
+          full-time “what if we tried this?” person.
+        </span>
+        <span className="letter-thought">
+          I mix <Accent>code, creativity &amp; AI</Accent> to build playful
+          digital experiences that feel as good as they look.
+        </span>
+        <span className="letter-thought">
+          My brain? Somewhere between a fashion moodboard, a film edit, and a
+          Claude Code window.
+        </span>
+      </span>
+
+      <span className="letter-afterthought">
         Currently under construction (me, not just this website).
       </span>
       <span className="letter-signature">B &lt;3</span>
@@ -35,14 +53,12 @@ const Letter = forwardRef(function Letter({ topRef, onClick, interactive }, ref)
       aria-label="Fold the letter and put it back in the envelope"
     >
       <span className="sr-only">
-        Oh, hi! I’m Bhargavi. I have a thing for beautiful details, playful
-        animations, and ideas that start with “what if we tried this?” I design,
-        I code, I experiment with AI, and occasionally I spend an embarrassing
-        amount of time making one tiny interaction feel just right. My brain is
-        somewhere between a fashion moodboard, a film edit, and a Claude Code
-        window. I like building things people don’t just use, but actually
-        enjoy using. Currently under construction (me, not just this website).
-        B &lt;3
+        Oh, hi! I’m Bhargavi. But you can call me B. Part designer, part
+        developer, full-time “what if we tried this?” person. I mix code,
+        creativity &amp; AI to build playful digital experiences that feel as
+        good as they look. My brain? Somewhere between a fashion moodboard, a
+        film edit, and a Claude Code window. Currently under construction (me,
+        not just this website). B &lt;3
       </span>
 
       {/* Bottom half: stays put */}

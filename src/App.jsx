@@ -3,7 +3,10 @@ import {
   animate,
   motion,
   useMotionValue,
-  useReducedMotion
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform
 } from 'motion/react'
 
 import {
@@ -14,6 +17,8 @@ import {
   FlapOutside
 } from './components/EnvelopeArtwork'
 import Letter from './components/Letter'
+import ProjectFolders from './components/ProjectFolders'
+import asset from './asset'
 import './App.css'
 
 // Stop-motion timing for the homepage entrance (unchanged)
@@ -28,7 +33,7 @@ function PhotoBooth() {
     <div className="photobooth-position">
       <motion.img
         className="photobooth"
-        src="/images/photobooth-transparent.png"
+        src={asset('/images/photobooth-transparent.png')}
         alt="Four black-and-white photobooth portraits of Bhargavi"
         draggable={false}
         initial={{
@@ -426,13 +431,79 @@ function ScrapbookLetter() {
   )
 }
 
+/* ---------------------------------------------------------------
+   Landing → projects, tied to the scroll position.
+   Only transform and opacity are animated, so the browser can do it
+   on the GPU on any screen. Scroll progress for the folders goes
+   through a spring, which smooths out chunky mouse-wheel steps
+   (Windows) as well as trackpad flicks (Mac).
+---------------------------------------------------------------- */
+
 function App() {
+  const reduceMotion = useReducedMotion()
+  const landingRef = useRef(null)
+  const projectsRef = useRef(null)
+
+  // 0 while the landing fills the screen → 1 once it has scrolled away
+  const { scrollYProgress: leaving } = useScroll({
+    target: landingRef,
+    offset: ['start start', 'end start']
+  })
+
+  // 0 when the projects page peeks in at the bottom → 1 when it reaches the top
+  const { scrollYProgress: arriving } = useScroll({
+    target: projectsRef,
+    offset: ['start end', 'start start']
+  })
+  const arrivingSmooth = useSpring(arriving, {
+    stiffness: 140,
+    damping: 30,
+    restDelta: 0.0005
+  })
+
+  // Landing drifts up a little slower than the page, shrinks and fades
+  const sceneY = useTransform(leaving, [0, 1], ['0dvh', '22dvh'])
+  const sceneScale = useTransform(leaving, [0, 1], [1, 0.93])
+  const sceneOpacity = useTransform(leaving, [0.1, 0.75], [1, 0])
+
+  // Burgundy cross-fades into Silk Beach
+  const lightOpacity = useTransform(leaving, [0.3, 0.85], [0, 1])
+
   return (
-    <main className="portfolio-home">
-      <div className="scrapbook-scene">
-        <ScrapbookLetter />
-        <PhotoBooth />
-      </div>
+    <main className="portfolio">
+      <motion.div
+        className="page-light"
+        aria-hidden="true"
+        style={{ opacity: lightOpacity }}
+      />
+
+      <section ref={landingRef} className="portfolio-home">
+        <motion.div
+          className="scrapbook-scene"
+          style={
+            reduceMotion
+              ? undefined
+              : { y: sceneY, scale: sceneScale, opacity: sceneOpacity }
+          }
+        >
+          <ScrapbookLetter />
+          <PhotoBooth />
+        </motion.div>
+      </section>
+
+      <section
+        ref={projectsRef}
+        className="projects-page"
+        aria-labelledby="projects-title"
+      >
+        <h2 id="projects-title" className="sr-only">
+          Projects
+        </h2>
+        <ProjectFolders
+          progress={arrivingSmooth}
+          reduceMotion={reduceMotion}
+        />
+      </section>
     </main>
   )
 }

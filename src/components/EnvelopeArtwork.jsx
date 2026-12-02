@@ -17,7 +17,9 @@
     FlapOutside    – the flap when it is shut
 */
 
-const PAPER_SRC = '/images/envelope-paper.jpg'
+import asset from '../asset'
+
+const PAPER_SRC = asset('/images/envelope-paper.jpg')
 
 // Patterns: same paper, different patch / angle for each surface
 const PATCHES = {

@@ -1,0 +1,291 @@
+/* =========================
+   PROJECT FOLDERS
+   The stack fills the whole screen, edge to edge, like the reference.
+   Heights are in cqh (1% of the screen-sized frame's height), widths in
+   cqw (1% of its width), and the rest uses clamp() so labels and cards
+   stay a sensible size from phones to big monitors.
+========================= */
+
+.folder-stack-frame {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  container-type: size;
+}
+
+.folder-stack {
+  /* Layout knobs */
+  --peek: 20cqh;        /* empty space above the back folder for its cards */
+  --rise: 11cqh;        /* how far cards stick out above their folder */
+  --band: 14cqh;        /* distance between one folder's top and the next */
+  --tab-h: clamp(34px, 6.5cqh, 66px);
+  --tab-w: clamp(150px, 21cqw, 340px);
+  --label-size: clamp(11px, 0.85cqw + 0.45cqh, 18px);
+  --note-size: clamp(22px, 2.6cqw + 1.2cqh, 54px);
+  --card-unit: 1cqmin;  /* card widths are multiples of this */
+  --lift: 3.2cqh;       /* hover: how far the folder lifts */
+  --card-lift: 2.6cqh;  /* hover: how much further the cards slide out */
+
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+/* One folder. It runs from its own top to below the bottom of the
+   screen (so lifting never shows a gap); the folders in front hide
+   everything but its top band. Only the shaped hit areas take the
+   mouse, so the right folder answers to hover. */
+.folder {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--peek) + var(--i) * var(--band));
+  bottom: -12cqh;
+  will-change: transform;
+  pointer-events: none;
+  outline: none;
+}
+
+.folder-lift {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 -0.4cqh 1.4cqh rgba(48, 22, 15, 0.26));
+  transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---- colours ---- */
+
+.folder--cashmere {
+  --folder: var(--cashmere);
+  --folder-ink: var(--rich-wood);
+  --grain: var(--grain-dark);
+}
+
+.folder--wood {
+  --folder: var(--rich-wood);
+  --folder-ink: var(--silk-beach);
+  --grain: var(--grain-light);
+}
+
+.folder--blush {
+  --folder: var(--deep-blush);
+  --folder-ink: var(--silk-beach);
+  --grain: var(--grain-light);
+}
+
+/* ---- front of the folder ---- */
+
+.folder-front {
+  --tab-left: calc((100cqw - var(--tab-w)) * var(--tab-x) / 100);
+
+  position: absolute;
+  inset: 0;
+}
+
+/* Tab + body as one sheet: a single coloured box cut to shape with a
+   mask (tab outline + a plain rectangle), so there's no seam. */
+.folder-sheet {
+  position: absolute;
+  inset: 0;
+  background-color: var(--folder);
+  background-image:
+    var(--grain),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 4cqh);
+  background-size: 160px 160px, 100% 100%;
+
+  -webkit-mask-image: var(--tab-shape), linear-gradient(#000, #000);
+  mask-image: var(--tab-shape), linear-gradient(#000, #000);
+  -webkit-mask-size: var(--tab-w) calc(var(--tab-h) + 2px), 100% calc(100% - var(--tab-h));
+  mask-size: var(--tab-w) calc(var(--tab-h) + 2px), 100% calc(100% - var(--tab-h));
+  -webkit-mask-position: var(--tab-left) 0, 0 100%;
+  mask-position: var(--tab-left) 0, 0 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.folder-hit {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.folder-hit--tab {
+  top: 0;
+  left: calc(var(--tab-left) + var(--tab-w) * 0.12);
+  width: calc(var(--tab-w) * 0.76);
+  height: var(--tab-h);
+}
+
+.folder-hit--body {
+  top: var(--tab-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+.folder-label {
+  position: absolute;
+  top: 0;
+  left: var(--tab-left);
+  width: var(--tab-w);
+  height: var(--tab-h);
+  margin: 0;
+  padding: 0.3em calc(var(--tab-w) * 0.13) 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  color: var(--folder-ink);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--label-size);
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.folder-note {
+  position: absolute;
+  left: 7cqw;
+  bottom: calc(12cqh + 9cqh); /* 12cqh hangs below the screen */
+  margin: 0;
+  color: var(--folder-ink);
+  font-family: var(--font-hand);
+  font-size: var(--note-size);
+  line-height: 1.6;
+  word-spacing: 0.25em;
+  rotate: -4deg;
+  opacity: 0.92;
+  pointer-events: none;
+}
+
+/* ---- cards tucked inside ---- */
+
+.folder-peeks {
+  position: absolute;
+  inset: 0;
+}
+
+.peek-card {
+  --card-w: calc(var(--w) * var(--card-unit));
+
+  position: absolute;
+  top: calc(-1 * var(--rise));
+  /* never closer than 2% to the right edge */
+  left: min(calc(var(--x) * 1%), calc(98% - var(--card-w)));
+  width: var(--card-w);
+  padding: calc(var(--card-w) * 0.04) calc(var(--card-w) * 0.04) calc(var(--card-w) * 0.13);
+  background: #fffaf5;
+  box-shadow: 0 0.2cqh 0.8cqh rgba(48, 22, 15, 0.18);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.peek-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+
+.peek-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Placeholder washes in the palette */
+.peek-photo--0 {
+  background: linear-gradient(160deg, var(--cashmere), var(--silk-beach) 80%);
+}
+
+.peek-photo--1 {
+  background: linear-gradient(200deg, #6e3a33, var(--rich-wood) 75%);
+}
+
+.peek-photo--2 {
+  background: linear-gradient(170deg, var(--silk-beach), #d9a9a0 90%);
+}
+
+.peek-placeholder {
+  position: absolute;
+  top: 8%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-label);
+  font-size: calc(var(--label-size) * 0.72);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(48, 22, 15, 0.55);
+}
+
+.peek-photo--1 .peek-placeholder {
+  color: rgba(247, 228, 215, 0.6);
+}
+
+.peek-clip {
+  position: absolute;
+  top: -9%;
+  left: 14%;
+  width: 7%;
+  height: auto;
+  rotate: 8deg;
+}
+
+/* =========================
+   HOVER: folder lifts, its cards slide a little further out.
+   Only on devices with a real pointer (no sticky hover on phones).
+   Keyboard focus gets the same lift.
+========================= */
+
+@media (hover: hover) {
+  .folder:hover .folder-lift {
+    translate: 0 calc(-1 * var(--lift));
+    filter: drop-shadow(0 -0.8cqh 2.2cqh rgba(48, 22, 15, 0.34));
+  }
+
+  .folder:hover .peek-card {
+    translate: 0 calc(-1 * var(--card-lift));
+  }
+}
+
+.folder:focus-visible .folder-lift {
+  translate: 0 calc(-1 * var(--lift));
+  filter: drop-shadow(0 -0.8cqh 2.2cqh rgba(48, 22, 15, 0.34));
+}
+
+.folder:focus-visible .peek-card {
+  translate: 0 calc(-1 * var(--card-lift));
+}
+
+.folder:focus-visible .folder-label {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* =========================
+   NARROW / PORTRAIT SCREENS
+========================= */
+
+@media (max-width: 600px) {
+  .folder-stack {
+    --peek: 17cqh;
+    --rise: 10cqh;
+    --band: 13cqh;
+    --tab-w: clamp(140px, 50cqw, 240px);
+    --card-unit: 1.35cqmin;
+  }
+
+  .peek-card {
+    left: min(calc(var(--mx) * 1%), calc(98% - var(--card-w)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .folder-lift,
+  .peek-card {
+    transition: none;
+  }
+}

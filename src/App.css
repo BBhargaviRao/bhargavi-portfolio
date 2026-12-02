@@ -25,6 +25,39 @@
   --paper-ink: #2f2420;
   --font-heading: 'The Seasons', 'Fraunces', Georgia, serif;
   --font-hand: 'Handsome', 'Homemade Apple', cursive;
+  --font-label: 'Cormorant Garamond', Georgia, serif;
+
+  /* Palette */
+  --deep-blush: #54110f;
+  --cashmere: #f39fa9;
+  --rich-wood: #30160f;
+  --silk-beach: #f7e4d7;
+
+  /* Paper grain for the folders (tiny noise tile, dark and light) */
+  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.19 0 0 0 0 0.09 0 0 0 0 0.06 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.97 0 0 0 0 0.89 0 0 0 0 0.84 0 0 0 0.12 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Folder tab outline, used as a mask */
+  --tab-shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 62' preserveAspectRatio='none'%3E%3Cpath d='M0 62 V60 C20 60 28 54 34 42 L46 16 C51 5 58 0 70 0 H190 C202 0 209 5 214 16 L226 42 C232 54 240 60 260 60 V62 Z'/%3E%3C/svg%3E");
+}
+
+/* =========================
+   PAGE
+   Burgundy (body) underneath, with a fixed Silk Beach layer on top
+   that fades in as you scroll — a GPU-friendly colour change.
+========================= */
+
+.portfolio {
+  position: relative;
+}
+
+.page-light {
+  position: fixed;
+  inset: 0;
+  background: var(--silk-beach);
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
 }
 
 /* =========================
@@ -36,15 +69,26 @@
   width: 100%;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--burgundy);
 
   display: grid;
   place-items: center;
   overflow: hidden;
 }
 
+/* =========================
+   PROJECTS
+========================= */
+
+.projects-page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden; /* folders hang a little below the screen */
+}
+
 .scrapbook-scene {
   position: relative;
+  will-change: transform, opacity;
   width: min(94vw, 108dvh, 850px);
   aspect-ratio: 850 / 650;
 }
@@ -348,6 +392,34 @@
   font-size: 3.6cqw;
   line-height: 1.9;
   word-spacing: 0.3em; /* Homemade Apple sets words very close together */
+}
+
+/* Each thought gets its own little paragraph with air around it */
+.letter-thought {
+  display: block;
+}
+
+.letter-thought + .letter-thought {
+  margin-top: 0.75em;
+}
+
+/* The few words that matter, gone over again in burgundy */
+.letter-accent {
+  color: var(--deep-blush);
+  -webkit-text-stroke: 0.035em currentColor;
+  paint-order: stroke fill;
+}
+
+/* Closing joke: smaller, like something added at the last second */
+.letter-afterthought {
+  display: block;
+  margin-top: 1.1em;
+  font-family: var(--font-hand);
+  font-size: 2.85cqw;
+  line-height: 1.8;
+  word-spacing: 0.25em;
+  opacity: 0.78;
+  rotate: -1.5deg;
 }
 
 .letter-signature {
