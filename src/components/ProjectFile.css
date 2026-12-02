@@ -1,0 +1,495 @@
+/* =========================
+   OPEN PROJECT FILE
+   Sizes inside the pages use cqw (1% of that page's width), so the
+   whole file scales as one piece on any screen.
+========================= */
+
+.file-overlay {
+  --font-type: 'Courier Prime', 'Courier New', monospace;
+  --paper: #fbf6ec;
+
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+/* Folder colours, same as the stack */
+.file--cashmere {
+  --folder: var(--cashmere);
+  --folder-ink: var(--rich-wood);
+  --grain: var(--grain-dark);
+}
+
+.file--wood {
+  --folder: var(--rich-wood);
+  --folder-ink: var(--silk-beach);
+  --grain: var(--grain-light);
+}
+
+.file--blush {
+  --folder: var(--deep-blush);
+  --folder-ink: var(--silk-beach);
+  --grain: var(--grain-light);
+}
+
+.file-overlay {
+  /* Inside of the folder: a pale tint of its colour */
+  --folder-inside: color-mix(in srgb, var(--folder) 28%, #fbf3e6);
+}
+
+.file-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(48, 22, 15, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+}
+
+/* Holds the file; while the file is still in the stack, a clip-path
+   (set in JS) hides the part covered by the folders in front. */
+.file-stage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* ---- the book ---- */
+
+.file-book {
+  --page-h: min(84dvh, 60vw, 940px);
+  --page-w: calc(var(--page-h) * 0.74);
+
+  position: relative;
+  width: calc(var(--page-w) * 2);
+  height: var(--page-h);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: none; /* taps + swipes turn pages */
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform;
+}
+
+.file--single .file-book {
+  --page-h: min(76dvh, 112vw);
+  width: var(--page-w);
+  margin-right: 5vw; /* room for the tab on the right edge */
+}
+
+/* Right-hand half: everything hinges on its left edge (the spine) */
+.file-right {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 50%;
+  perspective: 2400px;
+  perspective-origin: 0% 50%;
+  container-type: inline-size; /* for the end note's text size */
+}
+
+.file--single .file-right {
+  left: 0;
+  width: 100%;
+}
+
+/* Back cover */
+.file-board {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 0 12px 12px 0;
+  background-color: var(--folder-inside);
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  box-shadow:
+    0 0 0 1px rgba(48, 22, 15, 0.08),
+    0 3dvh 6dvh rgba(20, 6, 2, 0.45);
+}
+
+.file-end {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  display: grid;
+  place-content: center;
+  gap: 2cqw;
+  text-align: center;
+  color: var(--rich-wood);
+  font-family: var(--font-hand);
+  font-size: 4.4cqw;
+}
+
+.file-end span {
+  font-family: var(--font-type);
+  font-size: 2.6cqw;
+  opacity: 0.6;
+}
+
+/* Loose sheets sticking out of the top and side of the closed file */
+.file-sheets {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.file-sheet {
+  position: absolute;
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(48, 22, 15, 0.18);
+}
+
+.file-sheet--a {
+  top: -2.4%;
+  bottom: 5%;
+  left: 4%;
+  right: 6%;
+  rotate: 0.9deg;
+}
+
+.file-sheet--b {
+  top: -1.1%;
+  bottom: 2.5%;
+  left: 3%;
+  right: -1.6%;
+  rotate: -0.5deg;
+}
+
+/* ---- pages: loose sheets, not bound at the spine ----
+   Each sits a little away from the middle, and turns over the spine
+   onto the other pile (transform-origin is the spine, left of the sheet). */
+
+.file-leaf {
+  position: absolute;
+  top: 1.8%;
+  bottom: 1.8%;
+  left: 3%;
+  right: 2.5%;
+  transform-origin: -3.2% 50%;
+  transform-style: preserve-3d;
+}
+
+.file--single .file-leaf {
+  left: 2%;
+  transform-origin: -2.1% 50%;
+}
+
+.file-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background-color: var(--paper);
+  background-image: var(--grain-dark);
+  background-size: 160px 160px;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 2px rgba(48, 22, 15, 0.16),
+    0 6px 14px rgba(48, 22, 15, 0.1);
+}
+
+.file-face--back {
+  transform: rotateY(180deg);
+}
+
+.file-face-shade {
+  position: absolute;
+  inset: 0;
+  background: #2a1208;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.file-page-content {
+  position: absolute;
+  inset: 0;
+  padding: 12% 11% 10% 12%;
+  color: var(--rich-wood);
+}
+
+.file-page-kicker {
+  margin: 0 0 4cqw;
+  font-family: var(--font-type);
+  font-size: 2.7cqw;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.file-page-title {
+  margin: 0 0 6cqw;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 7.4cqw;
+  line-height: 1.1;
+}
+
+.file-page-text {
+  margin: 0 0 4.5cqw;
+  font-family: var(--font-type);
+  font-size: 3.3cqw;
+  line-height: 1.65;
+}
+
+.file-page-number {
+  position: absolute;
+  right: 10%;
+  bottom: 6%;
+  margin: 0;
+  font-family: var(--font-type);
+  font-size: 2.5cqw;
+  opacity: 0.55;
+}
+
+.file-page-blank {
+  position: absolute;
+  inset: 0;
+}
+
+/* The phone's first sheet carries the clipped photo, which pokes out the top */
+.file-leaf--intro .file-face {
+  overflow: visible;
+}
+
+/* ---- cover ---- */
+
+.file-cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+
+.file-cover .file-face {
+  overflow: visible; /* the tab and clip stick out past the edge */
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.file-cover-outside {
+  border-radius: 0 12px 12px 0 !important;
+  background-color: var(--folder);
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0) 4%),
+    var(--grain);
+  background-size: 100% 100%, 160px 160px;
+  color: var(--folder-ink);
+  box-shadow: 0 2px 6px rgba(20, 6, 2, 0.3) !important;
+}
+
+.file-cover-inside {
+  transform: rotateY(180deg); /* faces backwards until the cover opens */
+  border-radius: 12px 0 0 12px !important;
+  background-color: var(--folder-inside);
+  background-image:
+    linear-gradient(to left, rgba(60, 30, 15, 0.12), rgba(60, 30, 15, 0) 5%),
+    var(--grain-dark);
+  background-size: 100% 100%, 160px 160px;
+}
+
+.file-cover-number {
+  position: absolute;
+  top: 9%;
+  left: 10%;
+  margin: 0;
+  font-family: var(--font-type);
+  font-size: 3cqw;
+  opacity: 0.75;
+}
+
+.file-cover-title {
+  position: absolute;
+  top: 14%;
+  left: 10%;
+  right: 12%;
+  margin: 0;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 8cqw;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---- tab ----
+   Same shape, size, spot and lettering as the folder's tab in the stack
+   (sizes come from JS as --tab-*), stood on the file's outer edge.
+   Lying sideways in the stack, it points up exactly like the stack tab. */
+
+.file-tab {
+  position: absolute;
+  top: var(--tab-start, 7%);
+  width: var(--tab-thick, 7cqw);
+  height: var(--tab-length, 30%);
+}
+
+.file-tab--outside {
+  left: calc(100% - 1px);
+}
+
+.file-tab--inside {
+  right: calc(100% - 1px);
+}
+
+.file-tab-shape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--tab-length);
+  height: var(--tab-thick);
+  transform-origin: 0 0;
+  background-color: var(--folder);
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  -webkit-mask: var(--tab-shape) 0 0 / 100% 100% no-repeat;
+  mask: var(--tab-shape) 0 0 / 100% 100% no-repeat;
+}
+
+/* Right edge: turned a quarter clockwise, narrow end pointing out */
+.file-tab--outside .file-tab-shape {
+  left: var(--tab-thick);
+  transform: rotate(90deg);
+}
+
+/* Left edge (inside of the cover): turned the other way */
+.file-tab--inside .file-tab-shape {
+  top: var(--tab-length);
+  transform: rotate(-90deg);
+  background-color: var(--folder-inside);
+  background-image: var(--grain-dark);
+}
+
+.file-tab-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0.3em 13% 0;
+  text-align: center;
+  color: var(--folder-ink);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--tab-font, 14px);
+  line-height: 1.15;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.file-tab--inside .file-tab-label {
+  color: var(--rich-wood);
+  font-family: var(--font-type);
+  font-weight: 400;
+  font-size: calc(var(--tab-font, 14px) * 0.85);
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+/* ---- inside of the cover: photo clipped to the top edge + sticky note ---- */
+
+.file-intro {
+  position: absolute;
+  inset: 0;
+}
+
+.file-photo {
+  position: absolute;
+  top: 2.6%;
+  left: 13%;
+  width: 64%;
+  margin: 0;
+  padding: 3cqw 3cqw 9.5cqw;
+  background: #fffaf5;
+  rotate: -2deg;
+  box-shadow: 0 1.2cqw 3cqw rgba(30, 10, 5, 0.28);
+}
+
+.file-photo-picture {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--cashmere), var(--silk-beach) 85%);
+}
+
+.file-photo-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.file-photo-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-label);
+  font-size: 3cqw;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(48, 22, 15, 0.55);
+}
+
+/* The clip slides over the folder's top edge and grips the photo:
+   its top loop stands above the edge, the rest lies over the picture. */
+.file-clip {
+  position: absolute;
+  top: -10.5cqw;
+  left: 18%;
+  width: 7.5cqw;
+  height: auto;
+  color: #a19b96;
+  rotate: 4deg;
+  filter: drop-shadow(0.3cqw 0.6cqw 0.5cqw rgba(30, 10, 5, 0.3));
+}
+
+.file-sticky {
+  position: absolute;
+  right: 8%;
+  bottom: 7%;
+  width: 40%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 8cqw 4.5cqw 4cqw;
+  background: #f6e6a8;
+  color: var(--rich-wood);
+  font-family: var(--font-hand);
+  font-size: 3.1cqw;
+  line-height: 1.7;
+  rotate: 4deg;
+  box-shadow:
+    0 0.4cqw 0.8cqw rgba(30, 10, 5, 0.15),
+    0 2cqw 3cqw -1cqw rgba(30, 10, 5, 0.25);
+}
+
+.file-sticky-tape {
+  position: absolute;
+  top: -2.2cqw;
+  left: 28%;
+  width: 44%;
+  height: 5cqw;
+  background: rgba(255, 255, 255, 0.55);
+  rotate: -4deg;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+/* ---- hint under the file ---- */
+
+.file-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(2dvh, env(safe-area-inset-bottom, 0px));
+  margin: 0;
+  text-align: center;
+  color: var(--silk-beach);
+  font-family: var(--font-type);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+  pointer-events: none;
+}

@@ -1,59 +1,39 @@
 /*
-  One entry per project = one file folder.
-  Listed back → front (the last one is the big folder at the bottom).
+  YOUR PROJECTS — one entry = one file folder.
 
-  tone   – folder colour: 'cashmere' | 'wood' | 'blush'
-  tabX   – where the folder's tab sits: 0 = far left, 100 = far right
-  peeks  – cards tucked inside the folder, sticking out of the top.
-           x / width are % of the folder width, rotate in degrees.
-           Keep them clear of the tab of the folder just behind,
-           so they don't cover its label. Optional `mobileX` moves a
-           card on phones, where the tabs are wider.
-           Add `image: '/images/projects/your-file.jpg'` to show a real picture.
+  Listed back → front: the LAST project is the big folder at the bottom.
+  To add a project, add one more { ... } line. Only `title` is needed;
+  everything else is worked out for you:
+
+    title  (required) – text on the folder's tab
+    image  (optional) – picture on the card peeking out of the folder,
+                        e.g. '/images/projects/my-app.jpg'
+                        (put the file in public/images/projects/)
+
+    note   (optional) – text on the sticky note inside the file
+    pages  (optional) – the pages inside the file, in order:
+                        [{ label: 'Overview', title: 'Optional heading',
+                           text: ['First paragraph', 'Second paragraph'] }]
+                        (4 placeholder pages are used until you add these)
+
+  Optional overrides, only if you want to place something by hand:
+    tone   – folder colour: 'cashmere' | 'wood' | 'blush'
+             (default: alternates cashmere / wood, front folder is blush)
+    tabX   – tab position: 0 = far left, 100 = far right
+    card   – { x, mobileX, width, rotate, clip } for the peeking card,
+             or `card: false` for no card
+
+  The stack resizes itself for any number of folders.
 */
 
 const projects = [
-  {
-    id: 'project-one',
-    title: 'Project One',
-    tone: 'cashmere',
-    tabX: 84,
-    peeks: [
-      { x: 9, width: 21, rotate: -4, clip: true },
-      { x: 35, width: 23, rotate: 3 }
-    ]
-  },
-  {
-    id: 'project-two',
-    title: 'Project Two',
-    tone: 'wood',
-    tabX: 16,
-    peeks: [
-      { x: 3, width: 16, rotate: -5, clip: true },
-      { x: 42, mobileX: 24, width: 16, rotate: 4 }
-    ]
-  },
-  {
-    id: 'project-three',
-    title: 'Project Three',
-    tone: 'cashmere',
-    tabX: 62,
-    peeks: [
-      { x: 47, width: 16, rotate: -3 },
-      { x: 77, width: 18, rotate: 4, clip: true }
-    ]
-  },
-  {
-    id: 'project-four',
-    title: 'Project Four',
-    tone: 'blush',
-    tabX: 30,
-    note: "a few things I've made",
-    peeks: [
-      { x: 3, width: 16, rotate: 4, clip: true },
-      { x: 77, width: 17, rotate: -5 }
-    ]
-  }
+  { title: 'Project One' },
+  { title: 'Project Two' },
+  { title: 'Project Three' },
+  { title: 'Project Four' }
 ]
+
+// Handwritten line on the front folder
+export const frontNote = "a few things I've made"
 
 export default projects

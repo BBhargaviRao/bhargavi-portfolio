@@ -1,34 +1,47 @@
 /* =========================
    PROJECT FOLDERS
    The stack fills the whole screen, edge to edge, like the reference.
-   Heights are in cqh (1% of the screen-sized frame's height), widths in
-   cqw (1% of its width), and the rest uses clamp() so labels and cards
+   Heights are in dvh (1% of the screen height), widths in cqw (1% of
+   the stack's width), and the rest uses clamp() so labels and cards
    stay a sensible size from phones to big monitors.
+
+   Any number of folders: the gap between folders shrinks to fit them
+   all on one screen; once they'd get too tight, the stack simply grows
+   taller than the screen and the page scrolls a little further.
+   --count / --gaps are set from the project list in ProjectFolders.jsx.
 ========================= */
 
 .folder-stack-frame {
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  container-type: size;
+  container-type: inline-size;
 }
 
 .folder-stack {
   /* Layout knobs */
-  --peek: 20cqh;        /* empty space above the back folder for its cards */
-  --rise: 11cqh;        /* how far cards stick out above their folder */
-  --band: 14cqh;        /* distance between one folder's top and the next */
-  --tab-h: clamp(34px, 6.5cqh, 66px);
+  --peek: 20dvh;        /* empty space above the back folder for its cards */
+  --rise: 11dvh;        /* how far cards stick out above their folder */
+  --tab-h: clamp(34px, 6.5dvh, 66px);
+  --front-min: 32dvh;   /* the front folder always keeps at least this much */
+  /* distance between one folder's top and the next: up to 14dvh, less
+     when there are many folders, but never so tight the tabs collide */
+  --band: clamp(
+    calc(var(--tab-h) + 3dvh),
+    calc((100dvh - var(--peek) - var(--front-min)) / var(--gaps)),
+    14dvh
+  );
   --tab-w: clamp(150px, 21cqw, 340px);
-  --label-size: clamp(11px, 0.85cqw + 0.45cqh, 18px);
-  --note-size: clamp(22px, 2.6cqw + 1.2cqh, 54px);
+  --label-size: clamp(11px, 0.85cqw + 0.45dvh, 18px);
+  --note-size: clamp(22px, 2.6cqw + 1.2dvh, 54px);
   --card-unit: 1cqmin;  /* card widths are multiples of this */
-  --lift: 3.2cqh;       /* hover: how far the folder lifts */
-  --card-lift: 2.6cqh;  /* hover: how much further the cards slide out */
+  --lift: 6dvh;         /* hover: how far the folder is pulled up */
+  --card-lift: 3dvh;    /* hover: how much further its card slides out */
 
   position: relative;
   width: 100%;
-  height: 100%;
+  height: max(
+    100dvh,
+    calc(var(--peek) + (var(--count) - 1) * var(--band) + var(--front-min))
+  );
 }
 
 /* One folder. It runs from its own top to below the bottom of the
@@ -40,7 +53,7 @@
   left: 0;
   right: 0;
   top: calc(var(--peek) + var(--i) * var(--band));
-  bottom: -12cqh;
+  bottom: -12dvh;
   will-change: transform;
   pointer-events: none;
   outline: none;
@@ -49,9 +62,11 @@
 .folder-lift {
   position: absolute;
   inset: 0;
-  filter: drop-shadow(0 -0.4cqh 1.4cqh rgba(48, 22, 15, 0.26));
-  transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              filter 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  /* the same three filters in every state, so they blend smoothly */
+  filter: drop-shadow(0 -0.4dvh 1.4dvh rgba(48, 22, 15, 0.26)) blur(0) brightness(1);
+  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.45s ease,
+              opacity 0.4s ease;
 }
 
 /* ---- colours ---- */
@@ -91,7 +106,7 @@
   background-color: var(--folder);
   background-image:
     var(--grain),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 4cqh);
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 4dvh);
   background-size: 160px 160px, 100% 100%;
 
   -webkit-mask-image: var(--tab-shape), linear-gradient(#000, #000);
@@ -148,7 +163,7 @@
 .folder-note {
   position: absolute;
   left: 7cqw;
-  bottom: calc(12cqh + 9cqh); /* 12cqh hangs below the screen */
+  bottom: calc(12dvh + 9dvh); /* 12dvh hangs below the screen */
   margin: 0;
   color: var(--folder-ink);
   font-family: var(--font-hand);
@@ -177,7 +192,7 @@
   width: var(--card-w);
   padding: calc(var(--card-w) * 0.04) calc(var(--card-w) * 0.04) calc(var(--card-w) * 0.13);
   background: #fffaf5;
-  box-shadow: 0 0.2cqh 0.8cqh rgba(48, 22, 15, 0.18);
+  box-shadow: 0 0.2dvh 0.8dvh rgba(48, 22, 15, 0.18);
   pointer-events: auto;
   cursor: pointer;
   transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
@@ -235,34 +250,52 @@
 }
 
 /* =========================
-   HOVER: folder lifts, its cards slide a little further out.
+   HOVER: the folder is pulled halfway out of the stack — it rises, its
+   card slides further out and it casts a deeper shadow — while the other
+   folders soften (a touch of blur, a little darker), so it's clearly
+   "picked" and the user can decide whether to open it.
    Only on devices with a real pointer (no sticky hover on phones).
-   Keyboard focus gets the same lift.
+   Keyboard focus gets the same treatment.
 ========================= */
 
 @media (hover: hover) {
   .folder:hover .folder-lift {
     translate: 0 calc(-1 * var(--lift));
-    filter: drop-shadow(0 -0.8cqh 2.2cqh rgba(48, 22, 15, 0.34));
+    filter: drop-shadow(0 -1.2dvh 3dvh rgba(48, 22, 15, 0.42)) blur(0) brightness(1.04);
   }
 
   .folder:hover .peek-card {
     translate: 0 calc(-1 * var(--card-lift));
   }
+
+  .folder-stack:has(.folder:hover) .folder:not(:hover) .folder-lift {
+    filter: drop-shadow(0 -0.4dvh 1.4dvh rgba(48, 22, 15, 0.26)) blur(1.2px) brightness(0.86);
+  }
 }
 
 .folder:focus-visible .folder-lift {
   translate: 0 calc(-1 * var(--lift));
-  filter: drop-shadow(0 -0.8cqh 2.2cqh rgba(48, 22, 15, 0.34));
+  filter: drop-shadow(0 -1.2dvh 3dvh rgba(48, 22, 15, 0.42)) blur(0) brightness(1.04);
 }
 
 .folder:focus-visible .peek-card {
   translate: 0 calc(-1 * var(--card-lift));
 }
 
+.folder-stack:has(.folder:focus-visible) .folder:not(:focus-visible) .folder-lift {
+  filter: drop-shadow(0 -0.4dvh 1.4dvh rgba(48, 22, 15, 0.26)) blur(1.2px) brightness(0.86);
+}
+
 .folder:focus-visible .folder-label {
   text-decoration: underline;
   text-underline-offset: 0.3em;
+}
+
+/* Clicked: the file itself takes over from here (ProjectFile), so the
+   folder's front is hidden in the stack until it's back. Its card stays
+   and travels with the file. */
+.folder--pulled .folder-front {
+  visibility: hidden;
 }
 
 /* =========================
@@ -271,9 +304,9 @@
 
 @media (max-width: 600px) {
   .folder-stack {
-    --peek: 17cqh;
-    --rise: 10cqh;
-    --band: 13cqh;
+    --peek: 17dvh;
+    --rise: 10dvh;
+    --band: 13dvh;
     --tab-w: clamp(140px, 50cqw, 240px);
     --card-unit: 1.35cqmin;
   }
