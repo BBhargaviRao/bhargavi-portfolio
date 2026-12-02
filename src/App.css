@@ -1,0 +1,394 @@
+/* =========================
+   FONTS
+   Your Canva fonts load first if their files are in /public/fonts
+   (needs a web licence). Otherwise the free look-alikes are used.
+========================= */
+
+@font-face {
+  font-family: 'The Seasons';
+  src: local('The Seasons'), local('TheSeasons-Regular'),
+       url('/fonts/TheSeasons.woff2') format('woff2'),
+       url('/fonts/TheSeasons.otf') format('opentype');
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Handsome';
+  src: local('Handsome'), local('Handsome-Regular'),
+       url('/fonts/Handsome-Regular.woff2') format('woff2'),
+       url('/fonts/Handsome-Regular.otf') format('opentype');
+  font-display: swap;
+}
+
+:root {
+  --burgundy: #550B18;
+  --paper-ink: #2f2420;
+  --font-heading: 'The Seasons', 'Fraunces', Georgia, serif;
+  --font-hand: 'Handsome', 'Homemade Apple', cursive;
+}
+
+/* =========================
+   HOMEPAGE
+========================= */
+
+.portfolio-home {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--burgundy);
+
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.scrapbook-scene {
+  position: relative;
+  width: min(94vw, 108dvh, 850px);
+  aspect-ratio: 850 / 650;
+}
+
+/* =========================
+   PHOTOBOOTH
+========================= */
+
+.photobooth-position {
+  position: absolute;
+  left: 13%;
+  top: 50%;
+  height: 85%;
+  width: 28%;
+  translate: 0 -50%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.photobooth {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
+}
+
+/* =========================
+   MAIL SCENE
+   This box is the envelope. Everything else is placed relative to it.
+========================= */
+
+.mail-scene {
+  position: absolute;
+  left: 36%;
+  top: 50%;
+  width: 50%;
+  aspect-ratio: 3 / 2;
+  translate: 0 -50%;
+}
+
+.envelope-entrance,
+.envelope-wiggle {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.envelope-entrance {
+  z-index: 3;
+}
+
+/* =========================
+   ENVELOPE LAYERS
+========================= */
+
+.env-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.env-layer--back {
+  z-index: 1;
+  filter: drop-shadow(0 12px 16px rgba(25, 0, 6, 0.38))
+          drop-shadow(0 2px 3px rgba(25, 0, 6, 0.25));
+}
+
+.env-layer--front {
+  z-index: 3;
+}
+
+.envelope-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.env-flap {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 62.5%; /* 175 / 280 */
+  pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Closed flap hangs down from the top edge */
+.env-flap--outside {
+  top: 0;
+  filter: drop-shadow(0 2px 2px rgba(90, 60, 25, 0.22));
+}
+
+/* Opened flap stands up above the top edge */
+.env-flap--inside {
+  bottom: 100%;
+  visibility: hidden;
+}
+
+.envelope-click {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 4;
+}
+
+.envelope-click:disabled {
+  pointer-events: none;
+}
+
+.envelope-click:focus-visible {
+  outline: 2px dashed #f5e9de;
+  outline-offset: 8px;
+}
+
+/* =========================
+   LETTER
+   Sized as the open letter. When folded, only the bottom half
+   is covered by paper, so poses are measured from that half.
+========================= */
+
+.letter-holder {
+  position: absolute;
+  z-index: 2;
+  left: 4%;
+  top: 50%;
+  width: 92%;
+  aspect-ratio: 660 / 904;
+  margin-top: -63%; /* half its own height, as % of envelope width */
+  container-type: inline-size;
+  filter: drop-shadow(0 8px 12px rgba(25, 0, 6, 0.3))
+          drop-shadow(0 1px 2px rgba(25, 0, 6, 0.2));
+}
+
+.letter {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 1400px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.letter[tabindex='-1'] {
+  pointer-events: none;
+}
+
+.letter:focus-visible {
+  outline: 2px dashed #f5e9de;
+  outline-offset: 6px;
+}
+
+.letter-half {
+  position: absolute;
+  left: 0;
+  display: block;
+  width: 100%;
+  height: 50%;
+}
+
+.letter-bottom {
+  top: 50%;
+}
+
+.letter-top {
+  top: 0;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-180deg); /* folded before JS runs */
+}
+
+.letter-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  /* Straightened sheet, so both halves line up exactly when folded */
+  background-image: url('/images/letter-paper-straight.png');
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.letter-face--bottom {
+  background-position: center bottom;
+}
+
+.letter-face--inside {
+  background-position: center top;
+}
+
+/* Back of the paper, seen while folded. It's the same sheet seen from
+   behind, so its edges land exactly on the bottom half's edges. */
+.letter-face--outside {
+  background: none;
+  transform: rotateX(180deg);
+}
+
+/* Paper on the back face is mirrored top-to-bottom, so the sheet's torn
+   top edge ends up at the bottom of the folded piece (where the real top
+   edge would land) and the clean crease stays at the top. */
+.letter-face--outside::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: url('/images/letter-paper-straight.png');
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  background-position: center top;
+  transform: scaleY(-1);
+  filter: brightness(0.97);
+}
+
+/* The rounded fold: a soft highlight right on the crease, easing into
+   a little shade, like light rolling over a bent sheet. In this face's
+   own box the crease is the top edge. */
+.letter-face--outside::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 252, 244, 0.55) 0,
+    rgba(255, 252, 244, 0) 2.5%,
+    rgba(90, 60, 30, 0.1) 6%,
+    rgba(90, 60, 30, 0) 16%
+  );
+}
+
+/* Shade on the moving half while it swings (animated in App.jsx) */
+.letter-fold-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(70, 45, 20, 0.35), rgba(70, 45, 20, 0.12));
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Faint crease across the middle of the open sheet */
+.letter-face--bottom::before {
+  content: '';
+  position: absolute;
+  left: 1.5%;
+  right: 1.5%;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(to bottom, rgba(90, 60, 30, 0.1), rgba(255, 252, 244, 0.25), transparent);
+  z-index: 1;
+}
+
+/* =========================
+   HANDWRITING
+   One text block the size of the whole letter, shown through
+   each half, so lines run across the crease.
+========================= */
+
+.letter-writing {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 200%;
+  display: block;
+  padding: 10% 11% 0 11%;
+  color: var(--paper-ink);
+}
+
+.letter-face--bottom .letter-writing {
+  top: -100%;
+  opacity: 0; /* hidden while folded, faded in as the letter opens */
+}
+
+.letter-heading {
+  display: block;
+  margin-bottom: 0.5em;
+  text-align: center;
+  /* Same handwriting as the body. Homemade Apple has no bold weight,
+     so the pen line is thickened with a stroke instead. */
+  font-family: var(--font-hand);
+  font-weight: normal;
+  font-size: 5.4cqw;
+  line-height: 1.5;
+  word-spacing: 0.3em;
+  -webkit-text-stroke: 0.045em currentColor;
+  paint-order: stroke fill;
+}
+
+.letter-body {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 3.6cqw;
+  line-height: 1.9;
+  word-spacing: 0.3em; /* Homemade Apple sets words very close together */
+}
+
+.letter-signature {
+  display: block;
+  margin: 0.5em 6% 0 0;
+  text-align: right;
+  font-family: var(--font-hand);
+  font-size: 4.2cqw;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+@media (max-width: 600px) {
+  .scrapbook-scene {
+    width: min(96vw, 56dvh, 460px);
+    aspect-ratio: 1 / 1.22;
+  }
+
+  .photobooth-position {
+    left: 8%;
+    height: 78%;
+  }
+
+  .mail-scene {
+    left: 28%;
+    width: 68%;
+  }
+
+  /* Let the open letter sit above the photo strip on small screens */
+  .mail-scene--letter-up {
+    z-index: 6;
+  }
+}

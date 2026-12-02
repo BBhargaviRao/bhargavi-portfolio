@@ -1,0 +1,323 @@
+
+/* =============================
+   PAPER ANIMATION LAB
+============================= */
+
+.fold-lab {
+  --paper-width: min(72vw, 300px, 42dvh);
+
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+
+  display: grid;
+  place-items: center;
+
+  padding: 24px;
+
+  background: #550B18;
+  color: #f7ead6;
+}
+
+.fold-lab-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  gap: 16px;
+
+  text-align: center;
+}
+
+.fold-lab h1 {
+  margin: 0;
+
+  font-family: Georgia, serif;
+  font-size: clamp(20px, 3vw, 30px);
+}
+
+.lab-instructions {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* =============================
+   PAPER STAGE
+============================= */
+
+.fold-stage {
+  position: relative;
+
+  width: 100%;
+  height: calc(var(--paper-width) * 4 / 3 + 30px);
+
+  display: grid;
+  place-items: center;
+}
+
+/* Complete sheet dimensions */
+
+.fold-sheet {
+  position: relative;
+  display: block;
+
+  width: var(--paper-width);
+  height: calc(var(--paper-width) * 4 / 3);
+
+  padding: 0;
+  margin: 0;
+
+  border: 0;
+  background: transparent;
+
+  cursor: pointer;
+  text-align: left;
+
+  /* Enables 3D rotation of the upper half */
+  perspective: 1200px;
+
+  /* Slight scrapbook tilt */
+  transform: rotate(3deg);
+}
+
+/* =============================
+   PAPER HALVES
+============================= */
+
+.fold-bottom,
+.fold-top {
+  position: absolute;
+  left: 0;
+
+  display: block;
+
+  width: 100%;
+  height: 50%;
+}
+
+/* Bottom half stays flat */
+
+.fold-bottom {
+  top: 50%;
+  z-index: 1;
+
+  background-image: url('/images/letter-paper.png');
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  background-position: center bottom;
+
+  /* Explicit background size for debugging */
+  background-color: transparent;
+}
+
+/* =============================
+   UPPER FOLD
+============================= */
+
+.fold-top {
+  top: 0;
+  z-index: 2;
+
+  /* Hinge sits along the center crease */
+  transform-origin: center bottom;
+
+  /* Keep the two faces in 3D */
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+
+  /* Fold top half downward onto bottom */
+  transform: rotateX(-180deg);
+
+  transition: transform 1.15s
+    cubic-bezier(0.35, 0.05, 0.2, 1);
+}
+
+/* Fully open: upper half becomes flat */
+
+.fold-sheet--open .fold-top {
+  transform: rotateX(0deg);
+}
+
+/* =============================
+   PAPER FACES
+============================= */
+
+.fold-top-inside,
+.fold-top-outside {
+  position: absolute;
+  inset: 0;
+
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  background-image: url('/images/letter-paper.png');
+  background-repeat: no-repeat;
+  background-size: 100% 200%;
+  background-position: center top;
+
+  background-color: transparent;
+
+  /* Hide whichever face points away */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Interior: writing faces the visitor when open */
+
+.fold-top-inside {
+  transform: rotateX(0deg);
+}
+
+/* Exterior: blank face visible while folded */
+
+.fold-top-outside {
+  transform: rotateX(180deg);
+  filter: brightness(0.97);
+}
+
+/* =============================
+   PAPER DEPTH AND SHADOW
+============================= */
+
+/* Subtle shading across the fold */
+
+.fold-top-inside::after,
+.fold-top-outside::after {
+  content: '';
+
+  position: absolute;
+  inset: 0;
+
+  background: linear-gradient(
+    to bottom,
+    transparent 65%,
+    rgba(95, 65, 30, 0.07) 100%
+  );
+
+  pointer-events: none;
+}
+
+/* =============================
+   HANDWRITING
+============================= */
+
+.fold-top-writing,
+.fold-bottom-writing {
+  position: absolute;
+
+  left: 13%;
+  top: 12%;
+
+  display: block;
+  width: 74%;
+
+  color: #382a24;
+
+  font-family: Georgia, serif;
+  font-style: italic;
+
+  font-size: clamp(9px, 1.1vw, 13px);
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* Top text physically turns with the paper */
+.fold-top-writing {
+  opacity: 1;
+}
+
+/* Bottom text appears during unfolding */
+
+.fold-bottom-writing {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.fold-sheet--open .fold-bottom-writing {
+  opacity: 1;
+  transition-delay: 0.45s;
+}
+
+.fold-top-writing strong {
+  display: block;
+
+  margin-bottom: 12px;
+
+  font-size: 1.15em;
+  font-weight: 600;
+}
+
+.fold-signature {
+  display: block;
+
+  margin-top: 16px;
+  text-align: right;
+}
+
+/* =============================
+   TESTING CONTROLS
+============================= */
+
+.fold-status {
+  margin: 0;
+  color: #f7ead6;
+  font-size: 14px;
+}
+
+.fold-test-button {
+  padding: 10px 20px;
+
+  border: 1px solid #f7ead6;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #f7ead6;
+
+  font-family: inherit;
+  font-size: 14px;
+
+  cursor: pointer;
+}
+
+.fold-test-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Only show focus when using the keyboard */
+.fold-sheet:focus-visible,
+.fold-test-button:focus-visible {
+  outline: 2px dashed #f7ead6;
+  outline-offset: 5px;
+}
+
+/* =============================
+   SMALL SCREEN SUPPORT
+============================= */
+
+@media (max-width: 600px) {
+  .fold-lab {
+    --paper-width: min(78vw, 280px, 40dvh);
+    padding: 16px;
+  }
+
+  .fold-top-writing,
+  .fold-bottom-writing {
+    font-size: clamp(8px, 2.4vw, 11px);
+    line-height: 1.4;
+  }
+}
+
+/* =============================
+   REDUCED MOTION
+============================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .fold-top,
+  .fold-bottom-writing {
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
+}
