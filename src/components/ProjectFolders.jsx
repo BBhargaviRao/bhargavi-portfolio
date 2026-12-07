@@ -148,7 +148,7 @@ function cardCorners(card) {
   ])
 }
 
-function measureFolder(folderEls, index) {
+function measureFolder(folderEls, index, wallTop) {
   const folder = folderEls[index]
   const sheet = folder.querySelector('.folder-sheet').getBoundingClientRect()
   const label = folder.querySelector('.folder-label')
@@ -173,6 +173,9 @@ function measureFolder(folderEls, index) {
       const card = folderEls[j].querySelector('.peek-card')
       if (card) geo.holes.push({ type: 'card', points: cardCorners(card) })
     }
+  } else {
+    // The front folder: only the box's front wall is in front of it
+    geo.line = wallTop
   }
   return geo
 }
@@ -200,6 +203,7 @@ function unfreeze(nodes) {
 
 export default function ProjectFolders({ progress, reduceMotion }) {
   const stackRef = useRef(null)
+  const wallRef = useRef(null)
   // The file that's out of the stack: { index, folderEl, cardEl }
   const [open, setOpen] = useState(null)
   // The folder's front is hidden only once the file is on screen over it
@@ -214,7 +218,8 @@ export default function ProjectFolders({ progress, reduceMotion }) {
 
   function measure() {
     const folderEls = stackRef.current.querySelectorAll('.folder')
-    return measureFolder(folderEls, open.index)
+    const wallTop = wallRef.current.getBoundingClientRect().top
+    return measureFolder(folderEls, open.index, wallTop)
   }
 
   function onFileClosed() {
@@ -228,27 +233,38 @@ export default function ProjectFolders({ progress, reduceMotion }) {
   }
 
   return (
-    <div className="folder-stack-frame">
-      <div
-        ref={stackRef}
-        className="folder-stack"
-        style={{
-          '--count': folders.length,
-          '--gaps': Math.max(folders.length - 1, 1)
-        }}
-      >
-        {folders.map((project, index) => (
-          <Folder
-            key={project.id}
-            project={project}
-            index={index}
-            total={folders.length}
-            progress={progress}
-            reduceMotion={reduceMotion}
-            pulled={pulled === index}
-            onOpen={openFile}
-          />
-        ))}
+    <div
+      className="file-box"
+      style={{
+        '--count': folders.length,
+        '--gaps': Math.max(folders.length - 1, 1)
+      }}
+    >
+      {/* Inside of the box's back wall, behind the folders */}
+      <div className="file-box-back" aria-hidden="true" />
+
+      <div className="folder-stack-frame">
+        <div ref={stackRef} className="folder-stack">
+          {folders.map((project, index) => (
+            <Folder
+              key={project.id}
+              project={project}
+              index={index}
+              total={folders.length}
+              progress={progress}
+              reduceMotion={reduceMotion}
+              pulled={pulled === index}
+              onOpen={openFile}
+            />
+          ))}
+        </div>
+      </div>
+
+      {/* Front wall of the box, in front of the folders' lower halves */}
+      <div ref={wallRef} className="file-box-front" aria-hidden="true">
+        <div className="file-box-label">
+          <span>projects</span>
+        </div>
       </div>
 
       {open && (

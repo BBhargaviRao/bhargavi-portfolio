@@ -1,59 +1,151 @@
 /* =========================
    PROJECT FOLDERS
-   The stack fills the whole screen, edge to edge, like the reference.
-   Heights are in dvh (1% of the screen height), widths in cqw (1% of
-   the stack's width), and the rest uses clamp() so labels and cards
-   stay a sensible size from phones to big monitors.
+   The folders stand in an open archive box that sits on the page with
+   room around it, so it's clear the page carries on below.
+
+   Heights are in --u (1% of the box's height, which is a share of the
+   screen height), widths in cqw (1% of the space inside the box), and
+   the rest uses clamp() so labels and cards stay a sensible size from
+   phones to big monitors.
 
    Any number of folders: the gap between folders shrinks to fit them
-   all on one screen; once they'd get too tight, the stack simply grows
-   taller than the screen and the page scrolls a little further.
-   --count / --gaps are set from the project list in ProjectFolders.jsx.
+   all in the box; once they'd get too tight, the box simply grows
+   taller. --count / --gaps are set from the project list in
+   ProjectFolders.jsx.
 ========================= */
 
+.file-box {
+  /* Box size */
+  --box-h: min(76dvh, 150vw);
+  --u: calc(var(--box-h) / 100);
+  --side: clamp(10px, 1.8vw, 26px);  /* box wall beside the folders */
+  --wall: calc(19 * var(--u));         /* height of the front wall */
+
+  /* Cardboard */
+  --kraft: #c39572;
+  --kraft-dark: #9a6c4c;
+  --kraft-ink: #5a3422;
+
+  position: relative;
+  width: min(92vw, 1280px);
+  margin-inline: auto;
+}
+
+/* Inside of the back wall: in the box's shadow, a little darker. It
+   stands up a bit behind the back folder, so the box reads as a box. */
+.file-box-back {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(10 * var(--u));
+  bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background-color: var(--kraft-dark);
+  background-image:
+    linear-gradient(to bottom, rgba(255, 240, 225, 0.18), rgba(255, 240, 225, 0) 1.2%),
+    linear-gradient(to bottom, rgba(40, 15, 5, 0), rgba(40, 15, 5, 0.35)),
+    var(--grain-dark);
+  background-size: 100% 100%, 100% 100%, 160px 160px;
+  box-shadow: 0 -1px 0 rgba(255, 240, 225, 0.25) inset;
+}
+
 .folder-stack-frame {
-  width: 100%;
+  position: relative;
+  margin-inline: var(--side);
   container-type: inline-size;
 }
 
+/* Front wall */
+.file-box-front {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--wall);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  border-radius: 3px 3px 10px 10px;
+  background-color: var(--kraft);
+  background-image:
+    /* the cut cardboard edge along the top */
+    linear-gradient(to bottom, rgba(255, 244, 232, 0.55), rgba(255, 244, 232, 0) 4px),
+    /* folders' shadow falling on the wall */
+    linear-gradient(to bottom, rgba(48, 22, 15, 0.18), rgba(48, 22, 15, 0) 22%),
+    /* light from above */
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06), rgba(40, 15, 5, 0.14)),
+    var(--grain-dark);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 160px 160px;
+  box-shadow:
+    0 -2px 6px rgba(48, 22, 15, 0.22),
+    0 2.5dvh 4dvh -1dvh rgba(48, 22, 15, 0.35);
+}
+
+/* Label holder on the front: a little frame with a card slipped in */
+.file-box-label {
+  padding: clamp(4px, 0.6vw, 8px);
+  border-radius: 4px;
+  background: linear-gradient(160deg, #8a6a52, #4e3325);
+  box-shadow:
+    0 1px 0 rgba(255, 240, 225, 0.35),
+    0 3px 6px rgba(48, 22, 15, 0.35);
+  rotate: -1deg;
+}
+
+.file-box-label span {
+  display: block;
+  padding: 0.35em 1.6em 0.3em;
+  background: #fbf3e6;
+  color: var(--rich-wood);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: clamp(14px, 1.2vw + 0.8dvh, 28px);
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  box-shadow: inset 0 1px 3px rgba(48, 22, 15, 0.25);
+}
+
 .folder-stack {
-  /* Layout knobs */
-  --peek: 20dvh;        /* empty space above the back folder for its cards */
-  --rise: 11dvh;        /* how far cards stick out above their folder */
-  --tab-h: clamp(34px, 6.5dvh, 66px);
-  --front-min: 32dvh;   /* the front folder always keeps at least this much */
-  /* distance between one folder's top and the next: up to 14dvh, less
+  /* Layout knobs (--u = 1% of the box height) */
+  --peek: calc(20 * var(--u));      /* space above the back folder for its cards */
+  --rise: calc(11 * var(--u));      /* how far cards stick out above their folder */
+  --tab-h: clamp(30px, calc(6.5 * var(--u)), 62px);
+  --front-min: calc(var(--wall) + 22 * var(--u)); /* front folder: what's above the wall */
+  /* distance between one folder's top and the next: up to 14u, less
      when there are many folders, but never so tight the tabs collide */
   --band: clamp(
-    calc(var(--tab-h) + 3dvh),
-    calc((100dvh - var(--peek) - var(--front-min)) / var(--gaps)),
-    14dvh
+    calc(var(--tab-h) + 3 * var(--u)),
+    calc((var(--box-h) - var(--peek) - var(--front-min)) / var(--gaps)),
+    calc(14 * var(--u))
   );
-  --tab-w: clamp(150px, 21cqw, 340px);
-  --label-size: clamp(11px, 0.85cqw + 0.45dvh, 18px);
-  --note-size: clamp(22px, 2.6cqw + 1.2dvh, 54px);
+  --tab-w: clamp(140px, 21cqw, 320px);
+  --label-size: clamp(11px, 0.8cqw + 0.4dvh, 17px);
+  --note-size: clamp(20px, 2.3cqw + 1dvh, 48px);
   --card-unit: 1cqmin;  /* card widths are multiples of this */
-  --lift: 6dvh;         /* hover: how far the folder is pulled up */
-  --card-lift: 3dvh;    /* hover: how much further its card slides out */
+  --lift: calc(6 * var(--u));      /* hover: how far the folder is pulled up */
+  --card-lift: calc(3 * var(--u)); /* hover: how much further its card slides out */
 
   position: relative;
   width: 100%;
   height: max(
-    100dvh,
+    var(--box-h),
     calc(var(--peek) + (var(--count) - 1) * var(--band) + var(--front-min))
   );
+  /* Nothing shows below the bottom of the box (folders rise up out of it
+     as you scroll in); everything above and to the sides can stick out */
+  clip-path: inset(-100vh -100vw 0 -100vw);
 }
 
-/* One folder. It runs from its own top to below the bottom of the
-   screen (so lifting never shows a gap); the folders in front hide
-   everything but its top band. Only the shaped hit areas take the
-   mouse, so the right folder answers to hover. */
+/* One folder. It runs from its own top to the bottom of the box (so
+   lifting never shows a gap); the folders in front and the box's front
+   wall hide everything but its top band. Only the shaped hit areas take
+   the mouse, so the right folder answers to hover. */
 .folder {
   position: absolute;
   left: 0;
   right: 0;
   top: calc(var(--peek) + var(--i) * var(--band));
-  bottom: -12dvh;
+  bottom: 0;
   will-change: transform;
   pointer-events: none;
   outline: none;
@@ -184,7 +276,7 @@
 .folder-note {
   position: absolute;
   left: 7cqw;
-  bottom: calc(12dvh + 9dvh); /* 12dvh hangs below the screen */
+  bottom: calc(var(--wall) + 5 * var(--u)); /* just above the box's front wall */
   margin: 0;
   color: var(--folder-ink);
   font-family: var(--font-hand);
@@ -324,11 +416,16 @@
 ========================= */
 
 @media (max-width: 600px) {
+  .file-box {
+    --box-h: min(74dvh, 170vw);
+    width: calc(100vw - 24px);
+  }
+
   .folder-stack {
-    --peek: 17dvh;
-    --rise: 10dvh;
-    --band: 13dvh;
-    --tab-w: clamp(140px, 50cqw, 240px);
+    --peek: calc(17 * var(--u));
+    --rise: calc(10 * var(--u));
+    --band: calc(13 * var(--u));
+    --tab-w: clamp(130px, 50cqw, 240px);
     --card-unit: 1.35cqmin;
   }
 

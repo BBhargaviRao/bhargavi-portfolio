@@ -46,7 +46,8 @@ export function makeSheets(index) {
 
   for (let i = 0; i < count; i += 1) {
     // Where the sheet starts and ends along the file's height
-    const top = random() < 0.35 ? between(-3, -0.8) : between(1, 22)
+    // (only a little past the top, so in the stack they stay inside the box)
+    const top = random() < 0.35 ? between(-1.3, -0.4) : between(1, 22)
     const length = between(52, 96 - Math.max(top, 0))
     const bottom = Math.max(0.8, 100 - top - length)
 

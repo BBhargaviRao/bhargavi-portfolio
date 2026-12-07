@@ -79,11 +79,63 @@
    PROJECTS
 ========================= */
 
+/* The box of files sits on the page with room around it; the cue
+   underneath and the top of the contact page peeking in at the bottom
+   say there's more to scroll to. */
 .projects-page {
+  position: relative;
+  padding-top: 6dvh;
+  overflow-x: clip;
+}
+
+.scroll-cue {
+  margin: 0;
+  padding: 2.6dvh 16px 3dvh;
+  text-align: center;
+  color: var(--rich-wood);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: clamp(12px, 0.5vw + 0.9dvh, 15px);
+  letter-spacing: 0.06em;
+  opacity: 0.7;
+}
+
+.scroll-cue-arrow {
+  display: inline-block;
+  margin-left: 0.3em;
+  animation: cue-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes cue-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 0.35em; }
+}
+
+/* =========================
+   SKILLS
+========================= */
+
+.skills-page {
+  position: relative;
+  overflow-x: clip;
+}
+
+/* =========================
+   CONTACT: the cork board fills one screen
+========================= */
+
+.contact-page {
   position: relative;
   min-height: 100vh;
   min-height: 100dvh;
-  overflow: hidden; /* folders hang a little below the screen */
+  padding: 3dvh 16px max(5dvh, env(safe-area-inset-bottom, 0px));
+  display: grid;
+  align-content: start;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-cue-arrow {
+    animation: none;
+  }
 }
 
 .scrapbook-scene {

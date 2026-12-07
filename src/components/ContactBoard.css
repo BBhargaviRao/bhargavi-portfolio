@@ -1,0 +1,470 @@
+/* =========================
+   CONTACT BOARD
+   A cork board in a Rich Wood frame on the Silk Beach wall.
+   Inside the cork, sizes use cqw (1% of the cork's width), so the whole
+   board scales as one piece on any screen.
+========================= */
+
+.board-wall {
+  /* Cork: fine dark specks + soft lighter granules over a warm tan */
+  --cork: #b98a5c;
+  --cork-specks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.13 0 0 0 0 0.06 0 0 0 -2.4 1.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E");
+  --cork-granules: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='2' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.9 0 0 0 0 0.74 0 0 0 0 0.56 0 0 0 1.1 -0.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --frame: clamp(10px, 1.4vw, 20px);
+
+  width: min(92vw, 1150px, calc((84dvh - 3em) * 1.5));
+  margin-inline: auto;
+}
+
+.board-frame {
+  position: relative;
+  padding: var(--frame);
+  border-radius: 5px;
+  background-color: var(--rich-wood);
+  background-image:
+    /* bevel: light catches the top/left edges */
+    linear-gradient(to bottom, rgba(255, 235, 215, 0.16), rgba(255, 235, 215, 0) 3px),
+    linear-gradient(to right, rgba(255, 235, 215, 0.1), rgba(255, 235, 215, 0) 3px),
+    /* wood grain */
+    repeating-linear-gradient(
+      91deg,
+      rgba(255, 220, 190, 0.05) 0 2px,
+      rgba(0, 0, 0, 0) 2px 7px,
+      rgba(0, 0, 0, 0.12) 7px 8px,
+      rgba(0, 0, 0, 0) 8px 15px
+    ),
+    var(--grain-light);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 160px 160px;
+  box-shadow:
+    0 2.2dvh 4.5dvh rgba(48, 22, 15, 0.32),
+    0 0.4dvh 1dvh rgba(48, 22, 15, 0.25);
+}
+
+.board-cork {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  border-radius: 2px;
+  background-color: var(--cork);
+  background-image: var(--cork-granules), var(--cork-specks);
+  background-size: 260px 260px, 220px 220px;
+  /* the frame's lip throws a shadow onto the cork */
+  box-shadow:
+    inset 0 3px 7px rgba(30, 12, 4, 0.5),
+    inset 0 0 0 1px rgba(30, 12, 4, 0.35);
+}
+
+/* =========================
+   ITEMS
+   Each is placed by its middle (left/top from JS) and tilted with
+   --r; --sway is the extra swing while it's carried.
+========================= */
+
+.board-item {
+  --sway: 0deg;
+
+  position: absolute;
+  width: calc(var(--w) * 1cqw);
+  transform: translate(-50%, -50%) rotate(calc(var(--r) + var(--sway)));
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  cursor: grab;
+  touch-action: none; /* drag the item, not the page */
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+}
+
+.board-item.is-held {
+  cursor: grabbing;
+  transition: none;
+}
+
+.board-cork--holding {
+  cursor: grabbing;
+}
+
+.board-cork--tidying .board-item {
+  transition:
+    left 0.75s cubic-bezier(0.65, 0, 0.35, 1),
+    top 0.75s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 0.75s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.board-item-body {
+  position: relative;
+  filter:
+    drop-shadow(0 0.12cqw 0.2cqw rgba(30, 12, 4, 0.3))
+    drop-shadow(0 0.5cqw 0.9cqw rgba(30, 12, 4, 0.16));
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+/* In hand: lifted off the cork, bigger and softer shadow */
+.board-item.is-held .board-item-body {
+  scale: 1.06;
+  filter:
+    drop-shadow(0 0.6cqw 0.6cqw rgba(30, 12, 4, 0.22))
+    drop-shadow(0 2.4cqw 2.6cqw rgba(30, 12, 4, 0.28));
+}
+
+/* Pinned back in: a small press and settle */
+.board-item.is-settling .board-item-body {
+  animation: board-press 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes board-press {
+  0% { scale: 1.06; }
+  45% { scale: 0.985; }
+  100% { scale: 1; }
+}
+
+.board-item:focus-visible .board-item-body {
+  outline: 2px dashed var(--deep-blush);
+  outline-offset: 0.6cqw;
+}
+
+/* ---- pushpin ---- */
+
+.board-pin {
+  --pin: clamp(11px, 1.7cqw, 24px);
+  --pin-color: var(--deep-blush);
+
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: var(--pin);
+  height: var(--pin);
+  translate: -50% -30%;
+  transition: translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.board-pin--cashmere { --pin-color: var(--cashmere); }
+.board-pin--blush { --pin-color: var(--deep-blush); }
+.board-pin--wood { --pin-color: #6b3b2a; }
+
+/* Its shadow on the paper (further away when the pin is pulled out) */
+.board-pin::before {
+  content: '';
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: rgba(30, 12, 4, 0.45);
+  filter: blur(1.5px);
+  translate: 22% 30%;
+  transition: translate 0.3s ease, opacity 0.3s ease;
+}
+
+.board-pin-head {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.75) 0 12%, rgba(255, 255, 255, 0) 30%),
+    radial-gradient(circle at 60% 65%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.35) 100%),
+    var(--pin-color);
+  box-shadow: inset 0 -1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* Carried: the pin comes out with the item, lifted a little */
+.board-item.is-held .board-pin {
+  translate: -50% -75%;
+}
+
+.board-item.is-held .board-pin::before {
+  translate: 45% 90%;
+  opacity: 0.6;
+}
+
+/* Re-pinned: pushed in */
+.board-item.is-settling .board-pin {
+  animation: pin-press 0.42s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+@keyframes pin-press {
+  0% { translate: -50% -75%; scale: 1.12; }
+  55% { translate: -50% -22%; scale: 0.92; }
+  100% { translate: -50% -30%; scale: 1; }
+}
+
+/* ---- washi tape ---- */
+
+.board-tape {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: 46%;
+  height: 16%;
+  translate: -50% -55%;
+  rotate: -4deg;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 4px, rgba(255, 255, 255, 0) 4px 9px),
+    rgba(243, 159, 169, 0.62);
+  /* torn ends */
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+  mask: linear-gradient(90deg, transparent 0, #000 3%, #000 97%, transparent 100%);
+  box-shadow: 0 1px 1px rgba(30, 12, 4, 0.12);
+}
+
+/* ---- polaroid ---- */
+
+.board-polaroid {
+  padding: 6% 6% 0;
+  background: #fffaf5;
+}
+
+.board-polaroid-photo {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--cashmere), var(--silk-beach) 85%);
+}
+
+.board-polaroid-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.board-polaroid-photo span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-label);
+  font-size: calc(var(--w) * 0.055cqw);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(48, 22, 15, 0.5);
+}
+
+.board-polaroid-caption {
+  margin: 0;
+  padding: 0.6em 0 0.9em;
+  text-align: center;
+  color: var(--rich-wood);
+  font-family: var(--font-hand);
+  font-size: calc(var(--w) * 0.06cqw);
+}
+
+/* ---- sticky note ---- */
+
+.board-sticky {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  padding: 14% 12% 10%;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0) 22%),
+    #f8c9cd;
+  color: var(--deep-blush);
+  font-family: var(--font-hand);
+  font-size: calc(var(--w) * 0.085cqw);
+  line-height: 1.6;
+  text-align: center;
+}
+
+.board-sticky p {
+  margin: 0;
+}
+
+/* ---- social tickets: name | logo | barcode stub ----
+   Sizes are in cork cqw scaled by the ticket's width (--w). */
+
+.board-pass {
+  --pass-paper: var(--silk-beach);
+  --pass-art: var(--rich-wood);
+  --pass-logo: var(--silk-beach);
+  --notch: calc(var(--w) * 0.028cqw);
+
+  display: grid;
+  grid-template-columns: 41% 1fr 20%;
+  aspect-ratio: 2.08;
+  border-radius: calc(var(--w) * 0.03cqw);
+  background-color: var(--pass-paper);
+  background-image: var(--grain-dark);
+  background-size: 160px 160px;
+  color: var(--rich-wood);
+  /* half-circle notches top and bottom at the tear lines */
+  -webkit-mask:
+    radial-gradient(circle at 41% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 41% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 80% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 80% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+  -webkit-mask-composite: source-in;
+  mask:
+    radial-gradient(circle at 41% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 41% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 80% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)),
+    radial-gradient(circle at 80% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px));
+  mask-composite: intersect;
+}
+
+.board-pass--github {
+  --pass-paper: #f6d6d6;
+  --pass-art: var(--deep-blush);
+}
+
+.board-pass--linkedin {
+  --pass-paper: #f3e0d0;
+  --pass-art: var(--rich-wood);
+}
+
+.board-pass--pinterest {
+  --pass-paper: #efd8cc;
+  --pass-art: var(--cashmere);
+  --pass-logo: var(--deep-blush);
+}
+
+.board-pass p {
+  margin: 0;
+}
+
+.pass-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--w) * 0.012cqw);
+  padding: 0 calc(var(--w) * 0.03cqw) 0 calc(var(--w) * 0.05cqw);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+}
+
+.pass-name {
+  font-size: calc(var(--w) * 0.062cqw);
+  line-height: 1.1;
+}
+
+.pass-handle {
+  overflow: hidden;
+  font-size: calc(var(--w) * 0.03cqw);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+
+.pass-line {
+  margin-top: calc(var(--w) * 0.02cqw) !important;
+  font-size: calc(var(--w) * 0.03cqw);
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+.pass-art {
+  display: grid;
+  place-items: center;
+  margin: calc(var(--w) * 0.032cqw) calc(var(--w) * 0.012cqw);
+  border-radius: calc(var(--w) * 0.04cqw);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0) 60%),
+    var(--pass-art);
+  color: var(--pass-logo);
+}
+
+.pass-art svg {
+  width: 46%;
+  height: auto;
+}
+
+.pass-stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--w) * 0.012cqw);
+  border-left: max(1px, calc(var(--w) * 0.004cqw)) dashed rgba(48, 22, 15, 0.45);
+  margin-left: calc(var(--w) * 0.012cqw);
+}
+
+.pass-barcode {
+  width: 42%;
+  height: 76%;
+  color: var(--rich-wood);
+}
+
+.pass-code {
+  writing-mode: vertical-rl;
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: calc(var(--w) * 0.02cqw);
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+
+/* Things you can open lift a touch on hover, as a hint */
+@media (hover: hover) {
+  .board-item--opens:not(.is-held):hover .board-item-body {
+    translate: 0 -0.35cqw;
+    filter:
+      drop-shadow(0 0.3cqw 0.4cqw rgba(30, 12, 4, 0.26))
+      drop-shadow(0 1.2cqw 1.6cqw rgba(30, 12, 4, 0.2));
+  }
+}
+
+.board-item-body {
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), translate 0.3s ease, filter 0.35s ease;
+}
+
+/* The postcard is out in the composer */
+.board-item.is-away {
+  visibility: hidden;
+}
+
+/* ---- under the board ---- */
+
+.board-help {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4em 1.2em;
+  margin: 2.2dvh 0 0;
+  color: var(--rich-wood);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: clamp(12px, 0.5vw + 0.9dvh, 15px);
+  letter-spacing: 0.04em;
+}
+
+.board-help span {
+  opacity: 0.7;
+}
+
+.board-tidy {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--deep-blush);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+/* =========================
+   PHONES: a taller board
+========================= */
+
+@media (max-width: 600px) {
+  .board-wall {
+    width: min(94vw, calc((80dvh - 3em) * 0.75));
+  }
+
+  .board-cork {
+    aspect-ratio: 3 / 4;
+  }
+
+  .board-pin {
+    --pin: clamp(12px, 3.6cqw, 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-item,
+  .board-item-body,
+  .board-pin,
+  .board-cork--tidying .board-item {
+    transition: none;
+  }
+
+  .board-item.is-settling .board-item-body,
+  .board-item.is-settling .board-pin {
+    animation: none;
+  }
+}

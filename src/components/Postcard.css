@@ -1,0 +1,444 @@
+/* =========================
+   POSTCARD
+   One design for the board and the composer; cqw = 1% of the card's
+   width, so it looks the same at any size.
+========================= */
+
+.postcard {
+  --ink: #3b1b14;
+  --rule: rgba(48, 22, 15, 0.55);
+  --line: 6.2cqw; /* ruled line spacing */
+
+  position: relative;
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 4.2cqw 4.6cqw 4cqw;
+  background-color: #fbf3e6;
+  background-image: var(--grain-dark);
+  background-size: 160px 160px;
+  color: var(--rich-wood);
+}
+
+/* thin border just inside the edge, like a printed card */
+.postcard::before {
+  content: '';
+  position: absolute;
+  inset: 1.8cqw;
+  border: max(1px, 0.18cqw) solid var(--rule);
+  pointer-events: none;
+}
+
+.postcard--compact {
+  --line: 9cqw;
+  aspect-ratio: 3 / 4;
+  padding: 6cqw 6.5cqw 5.5cqw;
+}
+
+/* ---- head: title, stamp, postmark ---- */
+
+.postcard-head {
+  position: relative;
+  min-height: 15cqw;
+}
+
+.postcard--compact .postcard-head {
+  min-height: 24cqw;
+}
+
+.postcard-title {
+  margin: 0;
+  padding-top: 1cqw;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 4.6cqw;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+
+.postcard--compact .postcard-title {
+  font-size: 7cqw;
+}
+
+.postcard-stamp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10.5cqw;
+  aspect-ratio: 4 / 5;
+  padding: 0.8cqw;
+  rotate: 3deg;
+  background: #fffaf2;
+  /* perforated edge */
+  -webkit-mask: radial-gradient(circle at 50% 50%, #000 62%, transparent 64%) -0.55cqw -0.55cqw / 1.1cqw 1.1cqw,
+    linear-gradient(#000, #000) 0.5cqw 0.5cqw / calc(100% - 1cqw) calc(100% - 1cqw) no-repeat;
+  mask: radial-gradient(circle at 50% 50%, #000 62%, transparent 64%) -0.55cqw -0.55cqw / 1.1cqw 1.1cqw,
+    linear-gradient(#000, #000) 0.5cqw 0.5cqw / calc(100% - 1cqw) calc(100% - 1cqw) no-repeat;
+  filter: drop-shadow(0 0.2cqw 0.3cqw rgba(30, 12, 4, 0.25));
+}
+
+.postcard--compact .postcard-stamp {
+  width: 17cqw;
+  -webkit-mask-size: 1.8cqw 1.8cqw, calc(100% - 1.6cqw) calc(100% - 1.6cqw);
+  mask-size: 1.8cqw 1.8cqw, calc(100% - 1.6cqw) calc(100% - 1.6cqw);
+}
+
+.postcard-stamp-inner {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background:
+    radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0) 60%),
+    var(--deep-blush);
+  color: var(--silk-beach);
+}
+
+.postcard-stamp-letter {
+  font-family: var(--font-hand);
+  font-size: 4.6cqw;
+  line-height: 1.2;
+}
+
+.postcard-stamp-value {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 1.3cqw;
+  letter-spacing: 0.08em;
+}
+
+.postcard--compact .postcard-stamp-letter {
+  font-size: 7.6cqw;
+}
+
+.postcard--compact .postcard-stamp-value {
+  font-size: 2.1cqw;
+}
+
+.postcard-postmark {
+  position: absolute;
+  top: 1.2cqw;
+  right: 7.5cqw;
+  width: 21cqw;
+  color: rgba(84, 17, 15, 0.45);
+  rotate: -8deg;
+  pointer-events: none;
+}
+
+.postcard--compact .postcard-postmark {
+  top: 11cqw;
+  right: 19cqw;
+  width: 27cqw;
+}
+
+/* ---- body: message on the left, address form on the right ---- */
+
+.postcard-body {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  grid-template-areas: 'message address';
+  gap: 0 4cqw;
+  min-height: 0;
+}
+
+.postcard--compact .postcard-body {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'address' 'message';
+  gap: 5cqw;
+}
+
+.postcard-label {
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 1.7cqw;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rich-wood);
+  white-space: nowrap;
+}
+
+.postcard--compact .postcard-label {
+  font-size: 2.8cqw;
+}
+
+/* Boxed rows, like the form in the reference */
+.postcard-address {
+  grid-area: address;
+  align-self: start;
+  display: grid;
+  border: max(1px, 0.18cqw) solid var(--rule);
+  border-bottom: 0;
+  margin-top: 2cqw;
+}
+
+.postcard--compact .postcard-address {
+  margin-top: 0;
+}
+
+.postcard-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.6cqw;
+  min-height: 7.4cqw;
+  padding: 1cqw 1.6cqw 0.6cqw;
+  border-bottom: max(1px, 0.18cqw) solid var(--rule);
+}
+
+.postcard--compact .postcard-row {
+  min-height: 11.5cqw;
+  gap: 2.6cqw;
+  padding: 1.6cqw 2.6cqw 1cqw;
+}
+
+.postcard-value {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 2.5cqw;
+  line-height: 1.6;
+}
+
+/* 16px at least on phones, or iPhones zoom the page in on tap */
+.postcard--compact .postcard-value {
+  font-size: max(16px, 4cqw);
+}
+
+.postcard-value::placeholder,
+.postcard-text::placeholder {
+  color: rgba(59, 27, 20, 0.35);
+}
+
+.postcard-value--empty {
+  color: rgba(59, 27, 20, 0.35);
+}
+
+/* Message on ruled lines */
+.postcard-message {
+  grid-area: message;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1cqw;
+  min-height: 0;
+  padding-right: 4cqw;
+  border-right: max(1px, 0.18cqw) solid var(--rule);
+}
+
+.postcard--compact .postcard-message {
+  padding-right: 0;
+  border-right: 0;
+}
+
+.postcard-text {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.4cqw;
+  border: 0;
+  outline: none;
+  resize: none;
+  color: var(--ink);
+  font-family: var(--font-hand);
+  font-size: 2.4cqw;
+  line-height: var(--line);
+  background-color: transparent;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(var(--line) - max(1px, 0.14cqw)),
+    rgba(48, 22, 15, 0.28) calc(var(--line) - max(1px, 0.14cqw)),
+    rgba(48, 22, 15, 0.28) var(--line)
+  );
+  background-attachment: local;
+}
+
+.postcard--compact .postcard-text {
+  font-size: max(16px, 3.9cqw);
+}
+
+.postcard-text--hint {
+  color: rgba(59, 27, 20, 0.4);
+}
+
+/* Missing when they tried to send */
+.postcard-row--missing,
+.postcard-message--missing .postcard-label {
+  background: rgba(243, 159, 169, 0.28);
+}
+
+.postcard-message--missing .postcard-label {
+  padding: 0 0.4em;
+  justify-self: start;
+}
+
+/* A little handwritten line in the empty corner */
+.postcard-note {
+  position: absolute;
+  right: 9cqw;
+  bottom: 9cqw;
+  margin: 0;
+  color: var(--deep-blush);
+  font-family: var(--font-hand);
+  font-size: 2.3cqw;
+  rotate: -4deg;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.postcard--compact .postcard-note {
+  display: none;
+}
+
+/* "click to write" on the board */
+.postcard-cta {
+  position: absolute;
+  right: 4.6cqw;
+  bottom: 0.2cqw;
+  margin: 0;
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 1.6cqw;
+  letter-spacing: 0.08em;
+  color: var(--deep-blush);
+}
+
+.postcard--compact .postcard-cta {
+  font-size: 2.6cqw;
+  right: 6.5cqw;
+}
+
+/* =========================
+   COMPOSER (the card, opened)
+========================= */
+
+.postcard-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.postcard-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(48, 22, 15, 0.55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  cursor: pointer;
+}
+
+.postcard-stage {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6dvh;
+  padding: max(3dvh, env(safe-area-inset-top, 0px)) 16px max(3dvh, env(safe-area-inset-bottom, 0px));
+  pointer-events: none;
+}
+
+.postcard-sheet {
+  width: min(92vw, 1000px, calc((100dvh - 150px) * 1.5));
+  pointer-events: auto;
+  filter: drop-shadow(0 2dvh 3dvh rgba(20, 6, 2, 0.45));
+  will-change: transform;
+}
+
+.postcard-sheet:has(.postcard--compact) {
+  width: min(94vw, 520px, calc((100dvh - 150px) * 0.75));
+}
+
+.postcard-actions,
+.postcard-status {
+  pointer-events: auto;
+  animation: postcard-fade 0.4s ease 0.6s both;
+}
+
+.postcard-overlay.is-closing .postcard-actions,
+.postcard-overlay.is-closing .postcard-status {
+  animation: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+@keyframes postcard-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.postcard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 22px;
+}
+
+.postcard-send {
+  padding: 0.7em 1.6em;
+  border: 0;
+  border-radius: 2px;
+  background: var(--deep-blush);
+  color: var(--silk-beach);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: clamp(15px, 1vw + 0.6dvh, 19px);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(20, 6, 2, 0.35);
+  transition: translate 0.2s ease, box-shadow 0.2s ease;
+}
+
+.postcard-send:hover {
+  translate: 0 -2px;
+  box-shadow: 0 6px 14px rgba(20, 6, 2, 0.4);
+}
+
+.postcard-gmail,
+.postcard-close {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--silk-beach);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.postcard-send:focus-visible,
+.postcard-gmail:focus-visible,
+.postcard-close:focus-visible {
+  outline: 2px dashed var(--silk-beach);
+  outline-offset: 4px;
+}
+
+.postcard-status {
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+  color: var(--silk-beach);
+  font-family: 'Courier Prime', 'Courier New', monospace;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .postcard-actions,
+  .postcard-status {
+    animation: none;
+  }
+}
