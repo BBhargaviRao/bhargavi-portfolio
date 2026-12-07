@@ -208,9 +208,9 @@
 
 .file-page-title {
   margin: 0 0 6cqw;
-  font-family: var(--font-label);
-  font-weight: 600;
-  font-size: 7.4cqw;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 6.6cqw;
   line-height: 1.1;
 }
 
@@ -221,11 +221,387 @@
   line-height: 1.65;
 }
 
-.file-page-number {
-  position: absolute;
-  right: 10%;
-  bottom: 6%;
+/* Bold one-liner under the title */
+.file-page-tagline {
+  margin: -3.5cqw 0 4cqw;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 3.9cqw;
+  line-height: 1.35;
+  color: var(--deep-blush);
+}
+
+/* Big numbers between two thin rules */
+.file-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.8cqw 4cqw;
+  margin: 4cqw 0 0;
+  padding: 3.6cqw 0;
+  border-block: 1px solid rgba(48, 22, 15, 0.18);
+}
+
+.file-stat--wide {
+  grid-column: 1 / -1;
+}
+
+.file-stat dt {
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 7cqw;
+  line-height: 1;
+  color: var(--deep-blush);
+}
+
+.file-stat--wide dt {
+  font-size: 8.6cqw;
+}
+
+.file-stat dd {
+  margin: 1.2cqw 0 0;
+  font-family: var(--font-type);
+  font-size: 2.9cqw;
+  line-height: 1.45;
+}
+
+/* Role / Context / Timeline */
+.file-facts {
+  margin: 3.6cqw 0 0;
+  font-family: var(--font-type);
+  font-size: 2.8cqw;
+  line-height: 1.45;
+}
+
+.file-facts > div + div {
+  margin-top: 1cqw;
+}
+
+/* A page with numbers on it is busier, so everything sits a bit tighter */
+.file-page-content--rich {
+  padding-top: 7.5%;
+}
+
+.file-page-content--rich .file-page-kicker {
+  margin-bottom: 3cqw;
+}
+
+.file-page-content--rich .file-page-title {
+  margin-bottom: 5cqw;
+}
+
+.file-page-content--rich .file-page-text {
+  margin-bottom: 0;
+  font-size: 2.85cqw;
+  line-height: 1.55;
+}
+
+/* Case-study pages: a column, with the skills line pushed to the bottom */
+.file-page-content--rich {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 15%;
+}
+
+.file-page-content--rich .file-page-title {
+  margin-bottom: 3cqw;
+  font-size: 5cqw;
+  line-height: 1.2;
+}
+
+/* The overview's short title stays big */
+.file-page-content--rich:has(.file-page-tagline) .file-page-title {
+  font-size: 6.6cqw;
+  line-height: 1.1;
+  margin-bottom: 5cqw;
+}
+
+.file-page-content strong {
+  font-weight: 700;
+}
+
+/* Numbers beside a photo */
+.file-page-row {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  align-items: center;
+  gap: 4cqw;
+  margin-top: 4cqw;
+}
+
+.file-page-row .file-stats {
+  grid-template-columns: 1fr;
+  gap: 3.5cqw;
   margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.file-page-row .file-stat dt {
+  font-size: 7cqw;
+}
+
+/* A photo taped to the page */
+.file-page-photo {
+  position: relative;
+  margin: 0;
+  padding: 1.4cqw 1.4cqw 4.5cqw;
+  background: #fffaf5;
+  rotate: 2deg;
+  box-shadow:
+    0 0.3cqw 0.6cqw rgba(30, 10, 5, 0.16),
+    0 1.4cqw 2.8cqw rgba(30, 10, 5, 0.2);
+}
+
+.file-page-photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.file-page-photo-tape {
+  position: absolute;
+  top: -2cqw;
+  left: 34%;
+  width: 32%;
+  height: 4.4cqw;
+  background: rgba(255, 255, 255, 0.6);
+  rotate: -5deg;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.file-page-subheading {
+  margin: 5cqw 0 2cqw;
+  font-family: var(--font-type);
+  font-weight: 700;
+  font-size: 3.6cqw;
+  color: var(--deep-blush);
+}
+
+.file-points {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-type);
+  font-size: 3cqw;
+  line-height: 1.5;
+}
+
+.file-points li + li {
+  margin-top: 1.6cqw;
+}
+
+/* Icon + title + line */
+.file-features {
+  display: grid;
+  gap: 3cqw;
+  margin: 4cqw 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-type);
+}
+
+.file-features li {
+  display: grid;
+  grid-template-columns: 9cqw 1fr;
+  gap: 3cqw;
+  align-items: start;
+}
+
+.file-feature-icon {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 2cqw;
+  background: color-mix(in srgb, var(--cashmere) 30%, #fbf3e6);
+  color: var(--deep-blush);
+}
+
+.file-feature-icon svg {
+  width: 55%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.file-features strong {
+  display: block;
+  font-size: 3.3cqw;
+  line-height: 1.3;
+}
+
+.file-feature-text {
+  display: block;
+  margin-top: 0.8cqw;
+  font-size: 2.8cqw;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+/* "8/11 families" with a filled bar under it */
+.file-bars {
+  display: grid;
+  gap: 2.6cqw;
+  margin: 3.6cqw 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-type);
+}
+
+.file-bar-value {
+  display: block;
+  font-weight: 700;
+  font-size: 5cqw;
+  line-height: 1.1;
+  color: var(--deep-blush);
+}
+
+.file-bar-value small {
+  font-weight: 400;
+  font-size: 3cqw;
+  color: var(--rich-wood);
+}
+
+.file-bar-track {
+  display: block;
+  height: 1.5cqw;
+  margin: 1.1cqw 0 0.9cqw;
+  border-radius: 1cqw;
+  background: rgba(48, 22, 15, 0.1);
+  overflow: hidden;
+}
+
+.file-bar-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--deep-blush);
+}
+
+.file-bar-label {
+  display: block;
+  font-size: 2.8cqw;
+  line-height: 1.4;
+}
+
+/* Number + what people said + what to do about it */
+.file-findings {
+  display: grid;
+  gap: 2.2cqw;
+  margin: 3.4cqw 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-type);
+}
+
+.file-findings li {
+  display: grid;
+  grid-template-columns: 11.5cqw 1fr;
+  gap: 2.5cqw;
+  align-items: start;
+}
+
+.file-finding-value {
+  font-weight: 700;
+  font-size: 5cqw;
+  line-height: 1.1;
+  color: var(--deep-blush);
+}
+
+.file-finding-context {
+  display: block;
+  font-size: 2.5cqw;
+  line-height: 1.4;
+  opacity: 0.75;
+}
+
+.file-findings strong {
+  display: block;
+  margin-top: 0.6cqw;
+  font-size: 3.1cqw;
+  line-height: 1.35;
+}
+
+.file-page-closing {
+  margin: 3.6cqw 0 0;
+  padding-top: 3.2cqw;
+  border-top: 1px solid rgba(48, 22, 15, 0.18);
+  font-family: var(--font-type);
+  font-size: 2.85cqw;
+  line-height: 1.55;
+}
+
+.file-quote {
+  margin: 3.6cqw 0 0;
+  padding-top: 3.2cqw;
+  border-top: 1px solid rgba(48, 22, 15, 0.18);
+  font-family: var(--font-type);
+}
+
+.file-quote p {
+  margin: 0;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 3.2cqw;
+  line-height: 1.5;
+  color: var(--deep-blush);
+}
+
+.file-quote footer {
+  margin-top: 2cqw;
+  font-size: 2.8cqw;
+  opacity: 0.75;
+}
+
+/* A strip of yellow note paper taped on */
+.file-callout {
+  position: relative;
+  margin: 3.4cqw 0 0;
+  padding: 2.6cqw 3.4cqw;
+  background: #f6e6a8;
+  rotate: -1deg;
+  font-family: var(--font-type);
+  font-style: italic;
+  font-size: 2.85cqw;
+  line-height: 1.5;
+  box-shadow: 0 1cqw 2cqw -0.6cqw rgba(30, 10, 5, 0.25);
+}
+
+/* Skills used, along the bottom of the page */
+.file-skills {
+  margin: 0;
+  font-family: var(--font-type);
+  font-size: 2.5cqw;
+  line-height: 1.45;
+  opacity: 0.7;
+}
+
+.file-facts dt,
+.file-facts dd {
+  display: inline;
+  margin: 0;
+}
+
+.file-facts dt {
+  font-weight: 700;
+}
+
+.file-page-foot {
+  position: absolute;
+  left: 12%;
+  right: 10%;
+  bottom: 5%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6cqw;
+}
+
+.file-page-number {
+  flex: none;
+  margin: 0 0 0 auto;
   font-family: var(--font-type);
   font-size: 2.5cqw;
   opacity: 0.55;
@@ -384,8 +760,8 @@
 .file-photo {
   position: absolute;
   top: 2.6%;
-  left: 13%;
-  width: 64%;
+  left: 12%;
+  width: 60%;
   margin: 0;
   padding: 3cqw 3cqw 9.5cqw;
   background: #fffaf5;
@@ -404,6 +780,51 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Screenshots clipped straight onto the folder (no polaroid) */
+.file-shots {
+  position: absolute;
+  inset: 0;
+}
+
+.file-shot {
+  position: absolute;
+  width: 46%;
+  margin: 0;
+  box-shadow:
+    0 0.3cqw 0.6cqw rgba(30, 10, 5, 0.18),
+    0 1.6cqw 3.2cqw rgba(30, 10, 5, 0.24);
+}
+
+.file-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.file-shot--1 {
+  top: 3%;
+  left: 5%;
+  rotate: -3deg;
+}
+
+.file-shot--2 {
+  top: 10%;
+  left: 47%;
+  rotate: 3.5deg;
+}
+
+/* Each clip grips its screenshot's top edge */
+.file-shot-clip {
+  top: -6cqw;
+  left: 22%;
+  width: 6.5cqw;
+}
+
+.file-shot--2 .file-shot-clip {
+  left: 64%;
+  rotate: -3deg;
 }
 
 .file-photo-placeholder {
@@ -433,8 +854,8 @@
 
 .file-sticky {
   position: absolute;
-  right: 8%;
-  bottom: 7%;
+  right: 7%;
+  bottom: 4%;
   width: 40%;
   aspect-ratio: 1;
   margin: 0;

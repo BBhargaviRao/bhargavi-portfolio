@@ -120,6 +120,21 @@ function ClipWire({ className }) {
 
 // Photo held to the top edge of the folder by a paper clip
 function ClippedPhoto({ project }) {
+  // Screenshots: printed out and clipped straight onto the folder,
+  // overlapping a little, each with its own paper clip
+  if (project.photos?.length) {
+    return (
+      <div className="file-shots">
+        {project.photos.slice(0, 2).map((src, i) => (
+          <figure key={src} className={`file-shot file-shot--${i + 1}`}>
+            <img src={asset(src)} alt="" draggable={false} />
+            <ClipWire className="file-clip file-shot-clip" />
+          </figure>
+        ))}
+      </div>
+    )
+  }
+
   return (
     <figure className="file-photo">
       <div className="file-photo-picture">
@@ -153,21 +168,181 @@ function Intro({ project }) {
   )
 }
 
-function Page({ page, number, total, project }) {
+// "Parents needed **context**" → Parents needed <strong>context</strong>
+function Marked({ text }) {
+  return text
+    .split(/\*\*(.+?)\*\*/g)
+    .map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))
+}
+
+// Little line icons for the feature list
+function FeatureIcon({ name }) {
+  const shapes = {
+    chat: <path d="M5 11.5a7 6.5 0 1 1 3.6 5.7L5 18.5l1-3.4A6.2 6.2 0 0 1 5 11.5Z" />,
+    shield: (
+      <>
+        <path d="M12 3.5 19 6v5.5c0 4.2-3 7.4-7 9-4-1.6-7-4.8-7-9V6Z" />
+        <path d="m8.8 12 2.2 2.2 4.2-4.4" />
+      </>
+    ),
+    clock: (
+      <>
+        <circle cx="12" cy="12" r="8" />
+        <path d="M12 7.5V12l3 2" />
+      </>
+    )
+  }
   return (
-    <article className="file-page-content">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      {shapes[name] ?? shapes.chat}
+    </svg>
+  )
+}
+
+function Stats({ stats }) {
+  return (
+    <dl className="file-stats">
+      {stats.map((stat) => (
+        <div key={stat.value} className={`file-stat${stat.wide ? ' file-stat--wide' : ''}`}>
+          <dt>{stat.value}</dt>
+          <dd>{stat.label}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+// A photo taped onto the page
+function TapedPhoto({ image }) {
+  return (
+    <figure className="file-page-photo">
+      <img src={asset(image.src)} alt={image.alt ?? ''} draggable={false} />
+      <span className="file-page-photo-tape" aria-hidden="true" />
+    </figure>
+  )
+}
+
+function fraction(value) {
+  const [a, b] = String(value).split('/').map(Number)
+  return b ? Math.min(1, a / b) : 1
+}
+
+function Page({ page, number, total, project }) {
+  const rich = page.stats || page.facts || page.image || page.features || page.bars || page.findings
+  return (
+    <article className={`file-page-content${rich ? ' file-page-content--rich' : ''}`}>
       <p className="file-page-kicker">
         {String(number).padStart(2, '0')} — {page.label}
       </p>
       <h3 className="file-page-title">{page.title ?? project.title}</h3>
-      {page.text.map((paragraph, i) => (
+      {page.tagline && <p className="file-page-tagline">{page.tagline}</p>}
+      {(page.text ?? []).map((paragraph, i) => (
         <p key={i} className="file-page-text">
-          {paragraph}
+          <Marked text={paragraph} />
         </p>
       ))}
-      <p className="file-page-number">
-        page {number} / {total}
-      </p>
+
+      {/* Numbers + photo side by side, or numbers on their own */}
+      {page.image && page.stats ? (
+        <div className="file-page-row">
+          <Stats stats={page.stats} />
+          <TapedPhoto image={page.image} />
+        </div>
+      ) : (
+        <>
+          {page.stats && <Stats stats={page.stats} />}
+          {page.image && <TapedPhoto image={page.image} />}
+        </>
+      )}
+
+      {page.subheading && <h4 className="file-page-subheading">{page.subheading}</h4>}
+      {page.points && (
+        <ul className="file-points">
+          {page.points.map((point) => (
+            <li key={point}>
+              <Marked text={point} />
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {page.features && (
+        <ul className="file-features">
+          {page.features.map((feature) => (
+            <li key={feature.title}>
+              <span className="file-feature-icon">
+                <FeatureIcon name={feature.icon} />
+              </span>
+              <span>
+                <strong>{feature.title}</strong>
+                <span className="file-feature-text">{feature.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {page.bars && (
+        <ul className="file-bars">
+          {page.bars.map((bar) => (
+            <li key={bar.label}>
+              <span className="file-bar-value">
+                {bar.value} <small>{bar.unit}</small>
+              </span>
+              <span className="file-bar-track" aria-hidden="true">
+                <span style={{ width: `${fraction(bar.value) * 100}%` }} />
+              </span>
+              <span className="file-bar-label">{bar.label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {page.findings && (
+        <ul className="file-findings">
+          {page.findings.map((finding) => (
+            <li key={finding.action}>
+              <span className="file-finding-value">{finding.value}</span>
+              <span>
+                <span className="file-finding-context">{finding.context}</span>
+                <strong>{finding.action}</strong>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {page.closing && (
+        <p className="file-page-closing">
+          <Marked text={page.closing} />
+        </p>
+      )}
+
+      {page.quote && (
+        <blockquote className="file-quote">
+          <p>“{page.quote.text}”</p>
+          <footer>— {page.quote.by}</footer>
+        </blockquote>
+      )}
+
+      {page.callout && <p className="file-callout">{page.callout}</p>}
+
+      {page.facts && (
+        <dl className="file-facts">
+          {page.facts.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}:</dt> <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      <footer className="file-page-foot">
+        {page.skills && <p className="file-skills">{page.skills.join(' · ')}</p>}
+        <p className="file-page-number">
+          page {number} / {total}
+        </p>
+      </footer>
     </article>
   )
 }
