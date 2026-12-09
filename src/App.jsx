@@ -19,7 +19,6 @@ import {
 import Letter from './components/Letter'
 import ContactBoard from './components/ContactBoard'
 import ProjectFolders from './components/ProjectFolders'
-import SkillsCamera from './components/SkillsCamera'
 import asset from './asset'
 import './App.css'
 
@@ -508,14 +507,6 @@ function App() {
         <p className="scroll-cue" aria-hidden="true">
           keep scrolling <span className="scroll-cue-arrow">↓</span>
         </p>
-      </section>
-
-      {/* Skills: an instant camera that prints them as polaroids */}
-      <section className="skills-page" aria-labelledby="skills-title">
-        <h2 id="skills-title" className="sr-only">
-          Skills
-        </h2>
-        <SkillsCamera />
       </section>
 
       {/* Contact: a cork board you can rearrange */}

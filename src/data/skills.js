@@ -1,9 +1,7 @@
 /*
-  Skills, in order. Each is a polaroid hanging on the rope: the picture
-  and name on the front, the line written on the back.
-  To add one: add { id, name, line } here and an icon for its id
-  in components/SkillIcons.jsx (anything without an icon gets a simple
-  sparkle).
+  Skills, in order. Each is a line item on the receipt pinned to the
+  contact board, with its one-liner printed underneath.
+  To add one: add { id, name, line } here.
 */
 
 export const SKILLS = [

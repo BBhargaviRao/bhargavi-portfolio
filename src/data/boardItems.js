@@ -6,22 +6,23 @@
   cork's width. Phones have a taller board, so they get their own
   spot/size (mx, my, mw) — leave them out to reuse the desktop ones.
 
-    type      – 'polaroid' | 'sticky' | 'social' | 'postcard'
+    type      – 'polaroid' | 'sticky' | 'social' | 'postcard' | 'receipt'
     rotate    – tilt in degrees
     fastener  – 'pin' | 'tape'
     pin       – pin colour: 'blush' | 'cashmere' | 'wood'
     platform  – for 'social' tickets: a key from SOCIALS in contact.js
 
   Social tickets open your profile when clicked; the postcard opens up
-  so people can write you an email right on it.
+  so people can write you an email right on it; the receipt (your skills,
+  from data/skills.js) comes up bigger so it's easy to read.
 */
 
 export const BOARD_ITEMS = [
   {
     id: 'polaroid',
     type: 'polaroid',
-    x: 16, y: 36, width: 17,
-    mx: 25, my: 18, mw: 36,
+    x: 13, y: 33, width: 16,
+    mx: 22, my: 13, mw: 32,
     rotate: -4,
     fastener: 'pin',
     pin: 'cashmere',
@@ -30,17 +31,26 @@ export const BOARD_ITEMS = [
   {
     id: 'sticky',
     type: 'sticky',
-    x: 39, y: 24, width: 14,
-    mx: 26, my: 48, mw: 30,
+    x: 90, y: 55, width: 12,
+    mx: 74, my: 49, mw: 26,
     rotate: 3,
     fastener: 'tape',
     text: 'hi! move things around ♡'
   },
   {
+    id: 'receipt',
+    type: 'receipt',
+    x: 35, y: 39, width: 14,
+    mx: 25, my: 48, mw: 28,
+    rotate: -2,
+    fastener: 'pin',
+    pin: 'wood'
+  },
+  {
     id: 'postcard',
     type: 'postcard',
-    x: 70, y: 31, width: 33,
-    mx: 71, my: 28, mw: 46,
+    x: 69, y: 29, width: 33,
+    mx: 70, my: 21, mw: 46,
     rotate: 2,
     fastener: 'tape'
   },
@@ -48,8 +58,8 @@ export const BOARD_ITEMS = [
     id: 'github',
     type: 'social',
     platform: 'github',
-    x: 22, y: 78, width: 27,
-    mx: 34, my: 66, mw: 52,
+    x: 19, y: 80, width: 27,
+    mx: 66, my: 66, mw: 52,
     rotate: -3,
     fastener: 'pin',
     pin: 'cashmere'
@@ -58,8 +68,8 @@ export const BOARD_ITEMS = [
     id: 'linkedin',
     type: 'social',
     platform: 'linkedin',
-    x: 50, y: 66, width: 27,
-    mx: 64, my: 78, mw: 52,
+    x: 55, y: 76, width: 27,
+    mx: 36, my: 80, mw: 52,
     rotate: 2,
     fastener: 'pin',
     pin: 'wood'
@@ -68,8 +78,8 @@ export const BOARD_ITEMS = [
     id: 'pinterest',
     type: 'social',
     platform: 'pinterest',
-    x: 78, y: 80, width: 27,
-    mx: 37, my: 90, mw: 52,
+    x: 84, y: 83, width: 27,
+    mx: 63, my: 92, mw: 52,
     rotate: -1.5,
     fastener: 'pin',
     pin: 'blush'

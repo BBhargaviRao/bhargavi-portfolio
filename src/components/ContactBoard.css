@@ -443,11 +443,11 @@
 
 @media (max-width: 600px) {
   .board-wall {
-    width: min(94vw, calc((80dvh - 3em) * 0.75));
+    width: min(94vw, calc((82dvh - 3em) * 0.6));
   }
 
   .board-cork {
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 3 / 5;
   }
 
   .board-pin {

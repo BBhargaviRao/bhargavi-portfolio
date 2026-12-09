@@ -5,6 +5,7 @@ import asset from '../asset'
 import { BOARD_ITEMS } from '../data/boardItems'
 import { SOCIALS } from '../data/contact'
 import { Postcard, PostcardComposer } from './Postcard'
+import { Receipt, ReceiptViewer } from './Receipt'
 import { SocialTicket } from './SocialTicket'
 import './ContactBoard.css'
 
@@ -17,7 +18,8 @@ import './ContactBoard.css'
 ========================================================================= */
 
 const PHONE_QUERY = '(max-width: 600px)'
-const STORAGE_KEY = 'contact-board:v2:'
+// v3: the receipt joined the board, so everyone starts from the new layout
+const STORAGE_KEY = 'contact-board:v3:'
 
 function usePhone() {
   return useSyncExternalStore(
@@ -82,6 +84,9 @@ function clearLayout(phone) {
   }
 }
 
+// Things that do something when clicked
+const OPENS = ['social', 'postcard', 'receipt']
+
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max)
 
 /* ---------- the things on the board ---------- */
@@ -102,6 +107,7 @@ function Tape() {
 function itemLabel(item) {
   if (item.type === 'social') return `${SOCIALS[item.platform].name} (opens in a new tab)`
   if (item.type === 'postcard') return 'Postcard: write Bhargavi an email'
+  if (item.type === 'receipt') return 'Receipt: my skills (opens bigger to read)'
   return item.caption ?? item.text ?? item.type
 }
 
@@ -130,6 +136,8 @@ function ItemFace({ item, compact }) {
       return <SocialTicket platform={item.platform} number={BOARD_ITEMS.indexOf(item) + 1} />
     case 'postcard':
       return <Postcard compact={compact} />
+    case 'receipt':
+      return <Receipt />
     default:
       return null
   }
@@ -144,6 +152,7 @@ export default function ContactBoard() {
   const [settling, setSettling] = useState(null) // id being pinned back in
   const [tidying, setTidying] = useState(false)
   const [composing, setComposing] = useState(null) // the postcard's element, while open
+  const [reading, setReading] = useState(null) // the receipt's element, while open
   const [draft, setDraft] = useState({ name: '', subject: '', message: '' })
   const corkRef = useRef(null)
   const drag = useRef(null)
@@ -261,6 +270,8 @@ export default function ContactBoard() {
       window.open(SOCIALS[item.platform].url, '_blank', 'noopener,noreferrer')
     } else if (item.type === 'postcard') {
       setComposing(el)
+    } else if (item.type === 'receipt') {
+      setReading(el)
     }
   }
 
@@ -277,7 +288,7 @@ export default function ContactBoard() {
   function onKeyDown(event, id) {
     if (event.key === 'Enter' || event.key === ' ') {
       const item = BOARD_ITEMS.find((other) => other.id === id)
-      if (item.type === 'social' || item.type === 'postcard') {
+      if (OPENS.includes(item.type)) {
         event.preventDefault()
         activate(item, event.currentTarget)
       }
@@ -322,7 +333,7 @@ export default function ContactBoard() {
             const spot = layout.spots[item.id]
             const z = layout.order.indexOf(item.id) + 1
             const isHeld = held === item.id
-            const opens = item.type === 'social' || item.type === 'postcard'
+            const opens = OPENS.includes(item.type)
             return (
               <div
                 key={item.id}
@@ -332,7 +343,8 @@ export default function ContactBoard() {
                   opens && 'board-item--opens',
                   isHeld && 'is-held',
                   settling === item.id && 'is-settling',
-                  composing && item.type === 'postcard' && 'is-away'
+                  ((composing && item.type === 'postcard') || (reading && item.type === 'receipt')) &&
+                    'is-away'
                 ]
                   .filter(Boolean)
                   .join(' ')}
@@ -374,6 +386,16 @@ export default function ContactBoard() {
           </button>
         )}
       </p>
+
+      {reading && (
+        <ReceiptViewer
+          sourceEl={reading}
+          onClosed={() => {
+            setReading(null)
+            reading.focus({ preventScroll: true })
+          }}
+        />
+      )}
 
       {composing && (
         <PostcardComposer
