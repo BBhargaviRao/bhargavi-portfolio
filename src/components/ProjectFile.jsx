@@ -144,6 +144,7 @@ function ClippedPhoto({ project }) {
           <span className="file-photo-placeholder">project image</span>
         )}
       </div>
+      {project.caption && <figcaption className="file-photo-caption">{project.caption}</figcaption>}
       <ClipWire className="file-clip" />
     </figure>
   )
@@ -190,6 +191,27 @@ function FeatureIcon({ name }) {
         <circle cx="12" cy="12" r="8" />
         <path d="M12 7.5V12l3 2" />
       </>
+    ),
+    grid: (
+      <>
+        <circle cx="8" cy="8" r="3" />
+        <circle cx="16" cy="8" r="3" />
+        <circle cx="8" cy="16" r="3" />
+        <circle cx="16" cy="16" r="3" />
+      </>
+    ),
+    clipboard: (
+      <>
+        <path d="M9 5H7a1.5 1.5 0 0 0-1.5 1.5v12A1.5 1.5 0 0 0 7 20h10a1.5 1.5 0 0 0 1.5-1.5v-12A1.5 1.5 0 0 0 17 5h-2" />
+        <rect x="9" y="3.5" width="6" height="3" rx="1" />
+        <path d="m9.5 16 1-3 4-4 2 2-4 4Z" />
+      </>
+    ),
+    pin: (
+      <>
+        <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </>
     )
   }
   return (
@@ -227,7 +249,273 @@ function fraction(value) {
   return b ? Math.min(1, a / b) : 1
 }
 
+/* ---------- drawn pieces for "blocks" pages ---------- */
+
+// Little phone mock-ups for the feature list
+function PhoneArt({ art }) {
+  const screens = {
+    timer: (
+      <>
+        <rect x="5" y="5" width="30" height="60" rx="5" fill="#f6d6d6" />
+        <rect x="8" y="14" width="24" height="24" rx="3" fill="#fffaf5" />
+        <text x="20" y="25" textAnchor="middle" fontSize="6.4" fontWeight="700" fill="#54110f">29:55</text>
+        <rect x="11" y="29" width="18" height="1.6" rx="0.8" fill="#54110f" />
+        <rect x="11" y="33" width="18" height="2.6" rx="1.3" fill="#f39fa9" opacity="0.6" />
+      </>
+    ),
+    dashboard: (
+      <>
+        <rect x="5" y="5" width="30" height="60" rx="5" fill="#f7e4d7" />
+        <rect x="8" y="10" width="24" height="15" rx="2.5" fill="#fffaf5" />
+        <g fill="#54110f">
+          <rect x="11" y="18" width="2.4" height="5" rx="0.6" />
+          <rect x="15" y="14" width="2.4" height="9" rx="0.6" />
+          <rect x="19" y="16" width="2.4" height="7" rx="0.6" />
+          <rect x="23" y="12.5" width="2.4" height="10.5" rx="0.6" />
+          <rect x="27" y="17" width="2.4" height="6" rx="0.6" />
+        </g>
+        <rect x="8" y="28" width="11" height="10" rx="2" fill="#fffaf5" />
+        <rect x="21" y="28" width="11" height="10" rx="2" fill="#fffaf5" />
+        <rect x="8" y="41" width="24" height="13" rx="2" fill="#f39fa9" opacity="0.75" />
+      </>
+    ),
+    nudge: (
+      <>
+        <rect x="5" y="5" width="30" height="60" rx="5" fill="#efd8cc" />
+        <rect x="9" y="14" width="18" height="1.8" rx="0.9" fill="#30160f" opacity="0.6" />
+        <rect x="9" y="18" width="20" height="1.8" rx="0.9" fill="#30160f" opacity="0.6" />
+        <rect x="9" y="22" width="12" height="1.8" rx="0.9" fill="#30160f" opacity="0.6" />
+        <rect x="9" y="30" width="22" height="11" rx="3" fill="#fffaf5" />
+        <rect x="19" y="46" width="12" height="4" rx="2" fill="#54110f" />
+      </>
+    )
+  }
+  return (
+    <svg className="file-phone-art" viewBox="0 0 40 70" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="68" rx="8" fill="#30160f" />
+      {screens[art] ?? screens.timer}
+    </svg>
+  )
+}
+
+// Many paper sketches → one prototype
+function Sketches({ from, to }) {
+  const sheet = (x, r, accent) => (
+    <g key={x} transform={`translate(${x} 10) rotate(${r} 17 22)`}>
+      <rect width="34" height="44" fill="#fffaf5" stroke="#30160f" strokeOpacity="0.35" strokeWidth="0.6" />
+      <path d="M5 7h18M5 11h12" stroke={accent} strokeWidth="1.1" />
+      <rect x="5" y="16" width="24" height="10" fill="none" stroke={accent} strokeWidth="1.1" />
+      <rect x="5" y="29" width="10" height="9" fill="none" stroke={accent} strokeWidth="1.1" />
+      <rect x="18" y="29" width="11" height="9" fill="none" stroke={accent} strokeWidth="1.1" />
+    </g>
+  )
+  return (
+    <svg className="file-sketches" viewBox="0 0 200 74" role="img" aria-label={`${from} turned into ${to}`}>
+      {sheet(2, -4, '#54110f')}
+      {sheet(24, 3, '#c97f88')}
+      {sheet(46, -2, '#54110f')}
+      {sheet(68, 4, '#c97f88')}
+      <path d="M112 34h20m-5 -4 5 4 -5 4" fill="none" stroke="#30160f" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="translate(142 6)">
+        <rect width="52" height="54" fill="#fffaf5" stroke="#30160f" strokeOpacity="0.5" strokeWidth="0.8" />
+        <g fill="none" stroke="#54110f" strokeWidth="1">
+          <rect x="5" y="5" width="42" height="11" />
+          <rect x="5" y="20" width="19.5" height="12" />
+          <rect x="27.5" y="20" width="19.5" height="12" />
+          <rect x="5" y="36" width="42" height="13" />
+        </g>
+      </g>
+      <text x="56" y="71" textAnchor="middle">{from}</text>
+      <text x="168" y="71" textAnchor="middle">{to}</text>
+    </svg>
+  )
+}
+
+// Framework on top, platforms in the middle, backend underneath
+function Stack({ top, middle, bottom }) {
+  const w = 200
+  const boxW = 58
+  const gap = (w - boxW * middle.length) / (middle.length + 1)
+  const xs = middle.map((_, i) => gap + i * (boxW + gap))
+  const mids = xs.map((x) => x + boxW / 2)
+  return (
+    <svg className="file-stack" viewBox="0 0 200 80" role="img" aria-label={`${top} → ${middle.join(', ')} → ${bottom}`}>
+      <g fill="none" stroke="#30160f" strokeOpacity="0.45" strokeWidth="0.8">
+        <path d={`M100 19V24M${mids[0]} 24H${mids[mids.length - 1]}${mids.map((m) => `M${m} 24V30`).join('')}`} />
+        <path d={`${mids.map((m) => `M${m} 48V54`).join('')}M${mids[0]} 54H${mids[mids.length - 1]}M100 54V60`} />
+      </g>
+      <rect x="55" y="1" width="90" height="18" rx="3" fill="#f6d6d6" stroke="#30160f" strokeOpacity="0.35" strokeWidth="0.7" />
+      <text x="100" y="12.5" textAnchor="middle" fontWeight="700">{top}</text>
+      {middle.map((name, i) => (
+        <g key={name}>
+          <rect x={xs[i]} y="30" width={boxW} height="18" rx="3" fill="#fffaf5" stroke="#30160f" strokeOpacity="0.35" strokeWidth="0.7" />
+          <text x={mids[i]} y="41.5" textAnchor="middle">{name}</text>
+        </g>
+      ))}
+      <rect x="45" y="60" width="110" height="18" rx="3" fill="#54110f" />
+      <text x="100" y="71.5" textAnchor="middle" fontWeight="700" fill="#f7e4d7">{bottom}</text>
+    </svg>
+  )
+}
+
+function Block({ block }) {
+  switch (block.type) {
+    case 'text':
+      return (
+        <p className="file-page-text">
+          <Marked text={block.text} />
+        </p>
+      )
+    case 'rule':
+      return <hr className="file-rule" />
+    case 'tagline':
+      return <p className="file-page-tagline">{block.text}</p>
+    case 'facts':
+      return (
+        <dl className="file-facts">
+          {block.items.map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}:</dt> <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    case 'flow':
+      return (
+        <div className="file-flow">
+          {block.label && <p className="file-flow-label">{block.label}</p>}
+          <ol>
+            {block.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+      )
+    case 'features':
+      return (
+        <ul className="file-features">
+          {block.items.map((feature) => (
+            <li key={feature.title}>
+              <span className="file-feature-icon">
+                <FeatureIcon name={feature.icon} />
+              </span>
+              <span>
+                <strong>{feature.title}</strong>
+                <span className="file-feature-text">{feature.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    case 'subheading':
+      return <h4 className="file-page-subheading">{block.text}</h4>
+    case 'stats':
+      return (
+        <dl className="file-stats file-stats--row" style={{ gridTemplateColumns: `repeat(${block.items.length}, 1fr)` }}>
+          {block.items.map((stat) => (
+            <div key={stat.label} className="file-stat">
+              <dt>{stat.value}</dt>
+              <dd>{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )
+    case 'equation':
+      return (
+        <div className="file-equation">
+          {block.parts.map((part, i) => (
+            <div key={part.label}>
+              {i > 0 && <p className="file-equation-op" aria-hidden="true">+</p>}
+              <p className="file-equation-label">{part.label}</p>
+              <p className="file-equation-text">{part.text}</p>
+            </div>
+          ))}
+          <p className="file-equation-op" aria-hidden="true">↓</p>
+          <p className="file-equation-result">{block.result}</p>
+        </div>
+      )
+    case 'sketches':
+      return <Sketches from={block.from} to={block.to} />
+    case 'phones':
+      return (
+        <ul className="file-phones">
+          {block.items.map((item) => (
+            <li key={item.title}>
+              <PhoneArt art={item.art} />
+              <span>
+                <strong>{item.title}</strong>
+                <span className="file-feature-text">{item.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    case 'stack':
+      return <Stack top={block.top} middle={block.middle} bottom={block.bottom} />
+    case 'points':
+      return (
+        <ul className="file-points">
+          {block.items.map((point) => (
+            <li key={point}>
+              <Marked text={point} />
+            </li>
+          ))}
+        </ul>
+      )
+    case 'percents':
+      return (
+        <ul className="file-percents">
+          {block.items.map((item) => {
+            // 60 → "60%"; "4.83/5" stays as written and fills 4.83 out of 5
+            const rating = typeof item.value === 'string'
+            const filled = rating ? fraction(item.value) * 100 : item.value
+            return (
+              <li key={item.label}>
+                <span className="file-percent-label">{item.label}</span>
+                <span className="file-percent-value">{rating ? item.value : `${item.value}%`}</span>
+                <span className="file-bar-track" aria-hidden="true">
+                  <span style={{ width: `${filled}%` }} />
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )
+    case 'quote':
+      return (
+        <blockquote className="file-quote file-quote--note">
+          <p>“{block.text}”</p>
+          <footer>— {block.by}</footer>
+        </blockquote>
+      )
+    case 'callout':
+      return <p className="file-callout">{block.text}</p>
+    default:
+      return null
+  }
+}
+
 function Page({ page, number, total, project }) {
+  if (page.blocks) {
+    return (
+      <article className="file-page-content file-page-content--rich file-page-content--blocks">
+        <p className="file-page-kicker">
+          {String(number).padStart(2, '0')} — {page.label}
+        </p>
+        <h3 className="file-page-title">{page.title ?? project.title}</h3>
+        {page.blocks.map((block, i) => (
+          <Block key={i} block={block} />
+        ))}
+        <footer className="file-page-foot">
+          {page.skills && <p className="file-skills">{page.skills.join(' · ')}</p>}
+          <p className="file-page-number">
+            page {number} / {total}
+          </p>
+        </footer>
+      </article>
+    )
+  }
+
   const rich = page.stats || page.facts || page.image || page.features || page.bars || page.findings
   return (
     <article className={`file-page-content${rich ? ' file-page-content--rich' : ''}`}>
@@ -768,10 +1056,39 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
             </div>
 
             {/* Note on the last sheet, for whoever reaches the end */}
-            <p className="file-end">
-              that’s all for now ♡
-              <span>click anywhere outside to close</span>
-            </p>
+            {project.end ? (
+              <div className="file-end file-end--links">
+                <p className="file-end-title">{project.end.title}</p>
+                {project.end.text && <p className="file-end-text">{project.end.text}</p>}
+                {project.end.links?.map((link) =>
+                  link.url ? (
+                    <a
+                      key={link.label}
+                      className="file-end-link"
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      // a link, not a page turn
+                      onClick={(event) => event.stopPropagation()}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onPointerUp={(event) => event.stopPropagation()}
+                    >
+                      {link.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  ) : (
+                    <span key={link.label} className="file-end-link is-soon">
+                      {link.label} <small>link coming soon</small>
+                    </span>
+                  )
+                )}
+                <span className="file-end-hint">click anywhere outside to close</span>
+              </div>
+            ) : (
+              <p className="file-end">
+                that’s all for now ♡
+                <span>click anywhere outside to close</span>
+              </p>
+            )}
 
             {leaves.map((leaf, i) => (
               <div
@@ -795,7 +1112,7 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
               <div className="file-face file-cover-outside">
                 <span className="file-tab file-tab--outside" aria-hidden="true">
                   <span className="file-tab-shape">
-                    <span className="file-tab-label">{project.title}</span>
+                    <span className="file-tab-label">{project.tab ?? project.title}</span>
                   </span>
                 </span>
                 <div ref={coverTextRef}>
@@ -810,7 +1127,7 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
                 <span className="file-tab file-tab--inside" aria-hidden="true">
                   <span className="file-tab-shape">
                     <span className="file-tab-label">
-                      {project.title} ({String(project.number).padStart(2, '0')})
+                      {project.tab ?? project.title} ({String(project.number).padStart(2, '0')})
                     </span>
                   </span>
                 </span>

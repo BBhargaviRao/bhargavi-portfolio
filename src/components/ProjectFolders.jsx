@@ -116,7 +116,7 @@ function Folder({ project, index, total, progress, reduceMotion, pulled, onOpen 
           <span className="folder-hit folder-hit--tab" aria-hidden="true" />
           <span className="folder-hit folder-hit--body" aria-hidden="true" />
           <h3 id={`${project.id}-title`} className="folder-label">
-            {project.title}
+            {project.tab ?? project.title}
           </h3>
           {isFront && frontNote && <p className="folder-note">{frontNote}</p>}
         </div>
