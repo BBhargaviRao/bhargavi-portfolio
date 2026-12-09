@@ -862,9 +862,10 @@
   padding: 8cqw 4.5cqw 4cqw;
   background: #f6e6a8;
   color: var(--rich-wood);
-  font-family: var(--font-hand);
-  font-size: 3.1cqw;
-  line-height: 1.7;
+  font-family: var(--font-letter);
+  font-weight: 500;
+  font-size: 4.6cqw;
+  line-height: 1.3;
   rotate: 4deg;
   box-shadow:
     0 0.4cqw 0.8cqw rgba(30, 10, 5, 0.15),

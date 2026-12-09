@@ -258,9 +258,10 @@
     linear-gradient(to bottom, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0) 22%),
     #f8c9cd;
   color: var(--deep-blush);
-  font-family: var(--font-hand);
-  font-size: calc(var(--w) * 0.085cqw);
-  line-height: 1.6;
+  font-family: var(--font-letter);
+  font-weight: 600;
+  font-size: calc(var(--w) * 0.12cqw);
+  line-height: 1.25;
   text-align: center;
 }
 
