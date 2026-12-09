@@ -25,6 +25,8 @@
   --paper-ink: #2f2420;
   --font-heading: 'The Seasons', 'Fraunces', Georgia, serif;
   --font-hand: 'Handsome', 'Homemade Apple', cursive;
+  /* The landing-page letter: Caveat, easier to read in longer lines */
+  --font-letter: 'Caveat', 'Homemade Apple', cursive;
   --font-label: 'Cormorant Garamond', Georgia, serif;
 
   /* Palette */
@@ -418,23 +420,18 @@
   display: block;
   margin-bottom: 0.5em;
   text-align: center;
-  /* Same handwriting as the body. Homemade Apple has no bold weight,
-     so the pen line is thickened with a stroke instead. */
-  font-family: var(--font-hand);
-  font-weight: normal;
-  font-size: 5.4cqw;
-  line-height: 1.5;
-  word-spacing: 0.3em;
-  -webkit-text-stroke: 0.045em currentColor;
-  paint-order: stroke fill;
+  font-family: var(--font-letter);
+  font-weight: 600;
+  font-size: 7.4cqw;
+  line-height: 1.3;
 }
 
 .letter-body {
   display: block;
-  font-family: var(--font-hand);
-  font-size: 3.6cqw;
-  line-height: 1.9;
-  word-spacing: 0.3em; /* Homemade Apple sets words very close together */
+  font-family: var(--font-letter);
+  font-weight: 500;
+  font-size: 5.2cqw;
+  line-height: 1.45;
 }
 
 /* Each thought gets its own little paragraph with air around it */
@@ -449,18 +446,16 @@
 /* The few words that matter, gone over again in burgundy */
 .letter-accent {
   color: var(--deep-blush);
-  -webkit-text-stroke: 0.035em currentColor;
-  paint-order: stroke fill;
+  font-weight: 600;
 }
 
 /* Closing joke: smaller, like something added at the last second */
 .letter-afterthought {
   display: block;
   margin-top: 1.1em;
-  font-family: var(--font-hand);
-  font-size: 2.85cqw;
-  line-height: 1.8;
-  word-spacing: 0.25em;
+  font-family: var(--font-letter);
+  font-size: 4.1cqw;
+  line-height: 1.4;
   opacity: 0.78;
   rotate: -1.5deg;
 }
@@ -469,8 +464,9 @@
   display: block;
   margin: 0.5em 6% 0 0;
   text-align: right;
-  font-family: var(--font-hand);
-  font-size: 4.2cqw;
+  font-family: var(--font-letter);
+  font-weight: 600;
+  font-size: 6cqw;
 }
 
 .sr-only {
