@@ -5,6 +5,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import FoldLab from './FoldLab.jsx'
 
+import './fonts.css'
 import './index.css'
 
 const isFoldTest =

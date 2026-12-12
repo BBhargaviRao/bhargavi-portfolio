@@ -1,30 +1,7 @@
-/* =========================
-   FONTS
-   Your Canva fonts load first if their files are in /public/fonts
-   (needs a web licence). Otherwise the free look-alikes are used.
-========================= */
-
-@font-face {
-  font-family: 'The Seasons';
-  src: local('The Seasons'), local('TheSeasons-Regular'),
-       url('/fonts/TheSeasons.woff2') format('woff2'),
-       url('/fonts/TheSeasons.otf') format('opentype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Handsome';
-  src: local('Handsome'), local('Handsome-Regular'),
-       url('/fonts/Handsome-Regular.woff2') format('woff2'),
-       url('/fonts/Handsome-Regular.otf') format('opentype');
-  font-display: swap;
-}
-
 :root {
   --burgundy: #550B18;
   --paper-ink: #2f2420;
-  --font-heading: 'The Seasons', 'Fraunces', Georgia, serif;
-  --font-hand: 'Handsome', 'Homemade Apple', cursive;
+  --font-hand: 'Homemade Apple', cursive;
   /* The landing-page letter and the sticky notes: Caveat, easy to read */
   --font-letter: 'Caveat', 'Homemade Apple', cursive;
   --font-label: 'Cormorant Garamond', Georgia, serif;
