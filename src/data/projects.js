@@ -55,47 +55,86 @@ const projects = [
     title: 'NudgeLab',
     image: '/images/projects/nudgelab-codesign.jpg',
     photos: ['/images/projects/nudgelab-parent.jpg', '/images/projects/nudgelab-kids.jpg'],
-    note: 'what if we started more conversations instead of setting more restrictions?',
+    photoAlts: [
+      'NudgeLab parent app: a daily prompt asking how their child is feeling about technology today',
+      'NudgeLabKids app: a daily prompt asking what the most interesting thing they did online was, with an option to share the answer with a parent'
+    ],
+    // \n = a line break on the sticky note
+    // First line on top, "- " lines become bullets
+    note: 'What worries parents?\n- lack of communication\n- lack of understanding',
+    noteStyle: 'list',
+    // Page numbers in the outer top corner instead of along the bottom
+    pageNumbers: 'top',
     pages: [
       {
         label: 'Overview',
+        kicker: false, // no "01 — Overview" line
         title: 'NudgeLab',
-        tagline: 'Less monitoring. More meaningful conversations.',
+        tagline: 'What if we asked children instead of tracking them?',
         text: [
-          'Designed, built and evaluated a mobile app that helps parents and children develop healthier digital habits through daily reflection and conversation.'
+          'I designed and built NudgeLab to explore whether simple daily questions about children’s online experiences could give parents the peace of mind they seek through monitoring tools.'
         ],
+        // `rise` = a green marker ↑ (read as "increased"); `sub` = small line under
         stats: [
-          { value: '73%', label: 'of families reported increased communication', wide: true },
-          { value: '22', label: 'participants' },
-          { value: '7 days', label: 'field study' }
+          {
+            value: '11/11',
+            unit: 'families',
+            label: 'study completed.'
+          },
+          {
+            value: '8/11',
+            unit: 'families',
+            rise: true,
+            label: 'communication'
+          },
+          {
+            value: '4/11',
+            unit: 'families',
+            rise: true,
+            label: 'conversations',
+            sub: 'because of nudges.'
+          }
         ],
+        statsSource: '7-day field study · Pre- and post-study interviews',
         facts: [
-          ['Role', 'Researcher, Designer & Developer'],
-          ['Context', "Master's thesis · Boise State"],
-          ['Timeline', '2025–2026']
+          ['Role', 'UX Researcher, Product Designer & Developer'],
+          ['Scope', 'Research, design, development & evaluation'],
+          ['Duration', 'Jan 2026 – April 2026'],
+          ['Tools', 'NVivo, Flutter, Firebase, OpenAI API']
         ]
       },
       {
         label: 'Discover',
-        title: 'Listening before designing.',
+        kicker: false, // no "02 — Discover" line
+        title: 'One family. Two different perspectives.',
         text: [
-          'I engaged directly with parents and children through interviews and co-design to understand their experiences beyond screen-time statistics.'
+          'Through interviews and co-design sessions with parents and children, I explored how families manage technology and how monitoring feels on each side.'
         ],
-        stats: [
-          { value: '11', label: 'families' },
-          { value: '20–40', label: 'minute interviews' }
-        ],
+        // A long strip of notes, binder-clipped to the file's left edge;
+        // a click folds it away behind the file
+        strip: {
+          title: 'draft interview questions',
+          groups: [
+            {
+              label: 'for kids',
+              items: ['What tech rules do you have at home?', 'What happens when a parent brings up screen time?']
+            },
+            {
+              label: 'for parents',
+              items: ['What causes tech conflict at home?', 'How do you check your child’s device use?']
+            }
+          ]
+        },
         image: {
           src: '/images/projects/nudgelab-codesign.jpg',
           alt: 'A co-design session: Bhargavi and a family sketching ideas together on a large paper pad on the floor'
         },
         subheading: 'What I uncovered',
+        // labelled points sit side by side, so they're easy to compare
         points: [
-          'Parents needed **context**, not just numbers.',
-          'Children needed **a voice**, not just rules.',
-          'Families needed **opportunities to talk**.'
-        ],
-        skills: ['Interviewing', 'Co-design', 'Thematic analysis']
+          { label: 'Parents', text: 'Wanted reassurance their children were safe.' },
+          { label: 'Children', text: 'Wanted privacy and a say in what they shared.' }
+        ]
       },
       {
         label: 'Design',

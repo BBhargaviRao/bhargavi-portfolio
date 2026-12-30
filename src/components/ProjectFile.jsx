@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { animate, useReducedMotion } from 'motion/react'
 
@@ -119,18 +119,30 @@ function ClipWire({ className }) {
 }
 
 // Photo held to the top edge of the folder by a paper clip
-function ClippedPhoto({ project }) {
+function ClippedPhoto({ project, onZoom }) {
   // Screenshots: printed out and clipped straight onto the folder,
-  // overlapping a little, each with its own paper clip
+  // overlapping a little, each with its own paper clip. Hover lifts and
+  // straightens one (its clip comes with it); a click shows it enlarged.
   if (project.photos?.length) {
     return (
       <div className="file-shots">
-        {project.photos.slice(0, 2).map((src, i) => (
-          <figure key={src} className={`file-shot file-shot--${i + 1}`}>
-            <img src={asset(src)} alt="" draggable={false} />
-            <ClipWire className="file-clip file-shot-clip" />
-          </figure>
-        ))}
+        {project.photos.slice(0, 2).map((src, i) => {
+          const alt = project.photoAlts?.[i] ?? ''
+          return (
+            <figure key={src} className={`file-shot file-shot--${i + 1}`}>
+              <button
+                type="button"
+                className="file-shot-print"
+                aria-label={`Enlarge screenshot${alt ? `: ${alt}` : ''}`}
+                aria-haspopup="dialog"
+                onClick={(event) => onZoom?.(event, { src, alt })}
+              >
+                <img src={asset(src)} alt="" draggable={false} />
+              </button>
+              <ClipWire className="file-clip file-shot-clip" />
+            </figure>
+          )
+        })}
       </div>
     )
   }
@@ -150,9 +162,25 @@ function ClippedPhoto({ project }) {
   )
 }
 
-function StickyNote({ text }) {
+function StickyNote({ text, variant }) {
+  // A note written as a list: first line on top, "- " lines as bullets
+  if (variant === 'list') {
+    const [heading, ...lines] = text.split('\n')
+    return (
+      <div className="file-sticky file-sticky--list">
+        <span className="file-sticky-tape" aria-hidden="true" />
+        <p className="file-sticky-heading">{heading}</p>
+        <ul>
+          {lines.map((line) => (
+            <li key={line}>{line.replace(/^-\s*/, '')}</li>
+          ))}
+        </ul>
+      </div>
+    )
+  }
+
   return (
-    <p className="file-sticky">
+    <p className={`file-sticky${variant ? ` file-sticky--${variant}` : ''}`}>
       <span className="file-sticky-tape" aria-hidden="true" />
       {text}
     </p>
@@ -160,11 +188,11 @@ function StickyNote({ text }) {
 }
 
 // Inside of the cover (left on wide screens, first sheet on phones)
-function Intro({ project }) {
+function Intro({ project, onZoom }) {
   return (
     <div className="file-intro">
-      <ClippedPhoto project={project} />
-      <StickyNote text={project.note} />
+      <ClippedPhoto project={project} onZoom={onZoom} />
+      <StickyNote text={project.note} variant={project.noteStyle} />
     </div>
   )
 }
@@ -221,16 +249,140 @@ function FeatureIcon({ name }) {
   )
 }
 
-function Stats({ stats }) {
+// "4 in 11" → 4 <small>in</small> 11
+function StatValue({ value }) {
+  const parts = String(value).split(/ (in|of) /)
+  if (parts.length !== 3) return value
   return (
-    <dl className="file-stats">
-      {stats.map((stat) => (
-        <div key={stat.value} className={`file-stat${stat.wide ? ' file-stat--wide' : ''}`}>
-          <dt>{stat.value}</dt>
-          <dd>{stat.label}</dd>
-        </div>
-      ))}
+    <>
+      {parts[0]}
+      <small> {parts[1]} </small>
+      {parts[2]}
+    </>
+  )
+}
+
+// An up arrow drawn in green marker: "increased"
+function MarkerArrow() {
+  return (
+    <svg className="file-stat-rise" viewBox="0 0 20 34" aria-hidden="true">
+      <path d="M10.4 31.5c-.3-6.8-.1-15.6.3-26.6" />
+      <path d="M3.2 12.6c2.6-2.9 4.6-5.6 7.3-9.1 2 3 4 5.9 6.6 8.6" />
+    </svg>
+  )
+}
+
+function Stats({ stats }) {
+  // With units, each number reads as a ledger row: "8/11 families ↑ communication"
+  const ledger = stats.some((stat) => stat.unit)
+
+  return (
+    <dl className={`file-stats${ledger ? ' file-stats--annotated' : ''}`}>
+      {stats.map((stat) => {
+        const wide = stat.wide ? ' file-stat--wide' : ''
+        if (!ledger) {
+          return (
+            <div key={stat.value} className={`file-stat${wide}`}>
+              <dt>
+                <StatValue value={stat.value} />
+              </dt>
+              <dd>{stat.label}</dd>
+            </div>
+          )
+        }
+        return (
+          <div key={stat.value} className={`file-stat${wide}`}>
+            <dt>
+              <span className="file-stat-num">
+                <StatValue value={stat.value} />
+              </span>
+              {stat.unit && <span className="file-stat-unit"> {stat.unit}</span>}
+            </dt>
+            <dd className={stat.rise ? 'file-stat-label file-stat-label--rise' : 'file-stat-label'}>
+              {stat.rise && <MarkerArrow />}
+              <span>
+                {stat.rise && <span className="sr-only">increased </span>}
+                {stat.label}
+                {stat.sub && <span className="file-stat-sub">{stat.sub}</span>}
+              </span>
+            </dd>
+          </div>
+        )
+      })}
     </dl>
+  )
+}
+
+// A matte-gold bulldog clip, drawn lying on its side: the tab (with its
+// hole) points left, out of the file; the jaw grips the paper's edge
+function BulldogClip() {
+  const id = useId().replace(/:/g, '')
+  return (
+    <svg className="file-clip-gold" viewBox="0 0 70 100" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-jaw`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#f3e9cf" />
+          <stop offset="0.35" stopColor="#e2d2a8" />
+          <stop offset="0.75" stopColor="#cdb98a" />
+          <stop offset="1" stopColor="#b29d6e" />
+        </linearGradient>
+        <linearGradient id={`${id}-tab`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#c9b584" />
+          <stop offset="0.3" stopColor="#ede1bf" />
+          <stop offset="0.65" stopColor="#dccb9f" />
+          <stop offset="1" stopColor="#bba676" />
+        </linearGradient>
+        <mask id={`${id}-hole`}>
+          <rect width="100" height="70" fill="#fff" />
+          <circle cx="50" cy="12.5" r="5.2" fill="#000" />
+        </mask>
+      </defs>
+      {/* drawn upright (100 x 70), then turned onto its side */}
+      <g transform="translate(0 100) rotate(-90)">
+        <g mask={`url(#${id}-hole)`}>
+          <path
+            fill={`url(#${id}-tab)`}
+            d="M28 44 L28 33 C28 28 32 25 37 24 L37 13 C37 5 43 1 50 1 C57 1 63 5 63 13 L63 24 C68 25 72 28 72 33 L72 44 Z"
+          />
+          <circle cx="50" cy="12.5" r="6.4" fill="none" stroke="rgba(120, 100, 60, 0.35)" strokeWidth="1" />
+        </g>
+        {/* hinge pins */}
+        <rect x="23.5" y="29" width="5.5" height="6.5" rx="1.6" fill="#b8a372" />
+        <rect x="71" y="29" width="5.5" height="6.5" rx="1.6" fill="#b8a372" />
+        {/* the jaw */}
+        <path
+          fill={`url(#${id}-jaw)`}
+          d="M4 47 C4 42 7 39.5 12 39.5 L88 39.5 C93 39.5 96 42 96 47 L96 60 C96 63 94 65 91 65 L9 65 C6 65 4 63 4 60 Z"
+        />
+        <path d="M7 58.5 L93 58.5" stroke="rgba(110, 90, 50, 0.35)" strokeWidth="1" />
+        <path d="M10 43 L90 43" stroke="rgba(255, 255, 255, 0.55)" strokeWidth="1.4" strokeLinecap="round" />
+      </g>
+    </svg>
+  )
+}
+
+// A long strip of ruled notepaper, clipped at the file's left edge with a
+// gold bulldog clip and hanging a little crooked, the way a real note does.
+function ClippedStrip({ strip }) {
+  return (
+    <div className="file-strip">
+      <div className="file-strip-sheet">
+        <p className="file-strip-title">{strip.title}</p>
+        {strip.groups.map((group) => (
+          <div key={group.label} className="file-strip-group">
+            <p className="file-strip-label">{group.label}</p>
+            <ul>
+              {group.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <span className="file-strip-clip" aria-hidden="true">
+        <BulldogClip />
+      </span>
+    </div>
   )
 }
 
@@ -495,33 +647,98 @@ function Block({ block }) {
   }
 }
 
-function Page({ page, number, total, project }) {
+// "page 2 / 5" along the bottom, or (project.pageNumbers: 'top') just the
+// number in the page's outer top corner: right on a right-hand page, left
+// on a left-hand one
+function PageNumber({ number, total, project, side, at }) {
+  const top = project.pageNumbers === 'top'
+  if (top !== (at === 'top')) return null
+  if (top) {
+    return (
+      <p className={`file-page-number file-page-number--top file-page-number--${side}`}>
+        <span className="sr-only">page </span>
+        {number}
+      </p>
+    )
+  }
+  return (
+    <p className="file-page-number">
+      page {number} / {total}
+    </p>
+  )
+}
+
+function Kicker({ page, number }) {
+  if (page.kicker === false) return null
+  return (
+    <p className="file-page-kicker">
+      {String(number).padStart(2, '0')} — {page.label}
+    </p>
+  )
+}
+
+function Page({ page, number, total, project, guard, side = 'right' }) {
+  const numbers = { number, total, project, side }
   if (page.blocks) {
     return (
       <article className="file-page-content file-page-content--rich file-page-content--blocks">
-        <p className="file-page-kicker">
-          {String(number).padStart(2, '0')} — {page.label}
-        </p>
+        <PageNumber {...numbers} at="top" />
+        <Kicker page={page} number={number} />
         <h3 className="file-page-title">{page.title ?? project.title}</h3>
         {page.blocks.map((block, i) => (
           <Block key={i} block={block} />
         ))}
         <footer className="file-page-foot">
           {page.skills && <p className="file-skills">{page.skills.join(' · ')}</p>}
-          <p className="file-page-number">
-            page {number} / {total}
-          </p>
+          <PageNumber {...numbers} at="bottom" />
         </footer>
       </article>
     )
   }
 
-  const rich = page.stats || page.facts || page.image || page.features || page.bars || page.findings
+  const rich = page.stats || page.facts || page.image || page.features || page.bars || page.findings || page.strip
+  // On a page with a clipped strip these sit in the column beside it
+  const findings = (
+    <>
+      {page.subheading && <h4 className="file-page-subheading">{page.subheading}</h4>}
+      {page.points && (
+        <ul
+          className={`file-points${
+            // all labelled ({ label, text }): set side by side to compare
+            page.points.every((point) => typeof point === 'object') ? ' file-points--compare' : ''
+          }`}
+        >
+          {page.points.map((point) =>
+            typeof point === 'string' ? (
+              <li key={point}>
+                <Marked text={point} />
+              </li>
+            ) : (
+              // { label: 'Parents', text: '…' }: the label on its own line
+              <li key={point.label} className="file-point--labelled">
+                <strong className="file-point-label">{point.label}</strong>
+                <span className="file-point-text">{point.text}</span>
+              </li>
+            )
+          )}
+        </ul>
+      )}
+    </>
+  )
+  const facts = page.facts && (
+    <dl className="file-facts">
+      {page.facts.map(([name, value]) => (
+        <div key={name}>
+          <dt>{name}:</dt> <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+
   return (
     <article className={`file-page-content${rich ? ' file-page-content--rich' : ''}`}>
-      <p className="file-page-kicker">
-        {String(number).padStart(2, '0')} — {page.label}
-      </p>
+      <PageNumber {...numbers} at="top" />
+      <Kicker page={page} number={number} />
       <h3 className="file-page-title">{page.title ?? project.title}</h3>
       {page.tagline && <p className="file-page-tagline">{page.tagline}</p>}
       {(page.text ?? []).map((paragraph, i) => (
@@ -530,8 +747,21 @@ function Page({ page, number, total, project }) {
         </p>
       ))}
 
-      {/* Numbers + photo side by side, or numbers on their own */}
-      {page.image && page.stats ? (
+      {/* Numbers + photo side by side, or numbers on their own; with a
+          clipped strip, the strip hangs where the numbers would be */}
+      {page.image && page.strip && !page.stats ? (
+        // the strip on the left; the photo, findings and methods beside it
+        <div className="file-page-row file-page-row--strip">
+          <div className="file-strip-spot">
+            <ClippedStrip strip={page.strip} />
+          </div>
+          <div className="file-strip-side">
+            <TapedPhoto image={page.image} />
+            {findings}
+            {facts}
+          </div>
+        </div>
+      ) : page.image && page.stats ? (
         <div className="file-page-row">
           <Stats stats={page.stats} />
           <TapedPhoto image={page.image} />
@@ -539,20 +769,22 @@ function Page({ page, number, total, project }) {
       ) : (
         <>
           {page.stats && <Stats stats={page.stats} />}
+          {page.statsSource && (
+            // Each "·" part stays on one line, so "post-study" never splits
+            <p className="file-stats-source">
+              {page.statsSource.split(' · ').map((part, i) => (
+                <span key={part}>
+                  {i > 0 && ' · '}
+                  <span className="file-stats-source-part">{part}</span>
+                </span>
+              ))}
+            </p>
+          )}
           {page.image && <TapedPhoto image={page.image} />}
         </>
       )}
 
-      {page.subheading && <h4 className="file-page-subheading">{page.subheading}</h4>}
-      {page.points && (
-        <ul className="file-points">
-          {page.points.map((point) => (
-            <li key={point}>
-              <Marked text={point} />
-            </li>
-          ))}
-        </ul>
-      )}
+      {!page.strip && findings}
 
       {page.features && (
         <ul className="file-features">
@@ -615,21 +847,11 @@ function Page({ page, number, total, project }) {
 
       {page.callout && <p className="file-callout">{page.callout}</p>}
 
-      {page.facts && (
-        <dl className="file-facts">
-          {page.facts.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}:</dt> <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+      {!page.strip && facts}
 
       <footer className="file-page-foot">
         {page.skills && <p className="file-skills">{page.skills.join(' · ')}</p>}
-        <p className="file-page-number">
-          page {number} / {total}
-        </p>
+        <PageNumber {...numbers} at="bottom" />
       </footer>
     </article>
   )
@@ -662,6 +884,34 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
   const swipe = useRef({ x: 0, used: false })
   const [isOpen, setIsOpen] = useState(false)
 
+  // A screenshot shown enlarged: { src, alt, from } (from = what to refocus)
+  const [zoom, setZoom] = useState(null)
+  const zoomRef = useRef(null)
+
+  // True (once) if the tap that just ended was really a swipe: the swipe
+  // already turned the page, so the tap shouldn't also do something
+  function wasSwipe() {
+    if (!swipe.current.used) return false
+    swipe.current.used = false
+    return true
+  }
+
+  function openZoom(event, shot) {
+    event.stopPropagation()
+    if (wasSwipe() || phase.current !== 'open') return
+    setZoom({ ...shot, from: event.currentTarget })
+  }
+
+  function closeZoom() {
+    const from = zoom?.from
+    setZoom(null)
+    from?.focus({ preventScroll: true })
+  }
+
+  useEffect(() => {
+    if (zoom) zoomRef.current?.focus({ preventScroll: true })
+  }, [zoom])
+
   // Tab size/position on the file, matched to the stack tab (set on open)
   const [tab, setTab] = useState(null)
 
@@ -670,19 +920,19 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
   const total = pages.length
   const leaves = []
   if (single) {
-    leaves.push({ front: <Intro project={project} />, back: <BlankBack />, intro: true })
+    leaves.push({ front: <Intro project={project} onZoom={openZoom} />, back: <BlankBack />, intro: true })
     pages.forEach((page, i) =>
       leaves.push({
-        front: <Page page={page} number={i + 1} total={total} project={project} />,
+        front: <Page page={page} number={i + 1} total={total} project={project} guard={wasSwipe} />,
         back: <BlankBack />
       })
     )
   } else {
     for (let i = 0; i < total; i += 2) {
       leaves.push({
-        front: <Page page={pages[i]} number={i + 1} total={total} project={project} />,
+        front: <Page page={pages[i]} number={i + 1} total={total} project={project} guard={wasSwipe} />,
         back: pages[i + 1] ? (
-          <Page page={pages[i + 1]} number={i + 2} total={total} project={project} />
+          <Page page={pages[i + 1]} number={i + 2} total={total} project={project} guard={wasSwipe} side="left" />
         ) : (
           <BlankBack />
         )
@@ -953,9 +1203,20 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
   useEffect(() => {
     const scrollKeys = [' ', 'PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']
     function onKey(event) {
+      // An enlarged screenshot takes the keys until it's put back
+      if (zoom) {
+        if (event.key === 'Escape' || event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault()
+          closeZoom()
+        } else if (scrollKeys.includes(event.key)) event.preventDefault()
+        return
+      }
+      // Arrow keys on a focused number or screenshot still turn pages;
+      // Enter / Space on them are theirs
       if (event.key === 'Escape') close()
       else if (event.key === 'ArrowRight') next()
       else if (event.key === 'ArrowLeft') previous()
+      else if (event.key === ' ' && event.target.closest?.('button')) return
       else if (scrollKeys.includes(event.key)) event.preventDefault()
     }
     window.addEventListener('keydown', onKey)
@@ -1131,7 +1392,7 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
                     </span>
                   </span>
                 </span>
-                {!single && <Intro project={project} />}
+                {!single && <Intro project={project} onZoom={openZoom} />}
                 <span className="file-face-shade" />
               </div>
             </div>
@@ -1139,7 +1400,24 @@ export default function ProjectFile({ project, measure, cardEl, onReady, onClose
         </div>
       </div>
 
-      {isOpen && (
+      {zoom && (
+        <div
+          ref={zoomRef}
+          className="file-zoom"
+          role="dialog"
+          aria-modal="true"
+          aria-label={zoom.alt ? `Enlarged screenshot: ${zoom.alt}` : 'Enlarged screenshot'}
+          tabIndex={-1}
+          onClick={closeZoom}
+        >
+          <figure className="file-zoom-print">
+            <img src={asset(zoom.src)} alt={zoom.alt} draggable={false} />
+          </figure>
+          <p className="file-zoom-hint">{single ? 'tap' : 'click'} anywhere to put it back</p>
+        </div>
+      )}
+
+      {isOpen && !zoom && (
         <p className="file-hint" aria-live="polite">
           {single
             ? 'tap or swipe to turn · tap outside to close'
